@@ -308,7 +308,7 @@ const FEATURED_GEMSTONES = [
 
 async function seed() {
   const conn = await mysql.createConnection({
-    host: '127.0.0.1', port: 3306, user: 'root', password: '', database: 'ocean_lighting'
+    host: '127.0.0.1', port: 3306, user: 'root', password: '', database: process.env.MYSQL_DATABASE || 'gemtrade'
   });
   console.log('Connected to MySQL database');
 

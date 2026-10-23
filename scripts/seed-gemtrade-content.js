@@ -6,7 +6,7 @@ async function seed() {
     port: 3306,
     user: 'root',
     password: '',
-    database: 'ocean_lighting'
+    database: process.env.MYSQL_DATABASE || 'gemtrade'
   });
 
   console.log('Connected to MySQL...');
