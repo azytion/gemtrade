@@ -11,7 +11,7 @@ export async function GET() {
       MYSQL_HOST: process.env.MYSQL_HOST || '127.0.0.1 (fallback)',
       MYSQL_PORT: process.env.MYSQL_PORT || '3306 (fallback)',
       MYSQL_USER: process.env.MYSQL_USER ? process.env.MYSQL_USER.replace(/(.{2}).+(.{2})/, '$1***$2') : 'root (fallback)',
-      MYSQL_DATABASE: process.env.MYSQL_DATABASE || 'ocean_lighting (fallback)',
+      MYSQL_DATABASE: process.env.MYSQL_DATABASE || 'gemtrade (fallback)',
       NODE_ENV: process.env.NODE_ENV,
     },
     database: {
@@ -26,7 +26,7 @@ export async function GET() {
       const tableNames = (tableRows as any[]).map(r => Object.values(r)[0]);
 
       const counts: Record<string, number> = {};
-      for (const t of ['products', 'categories', 'brands', 'site_settings', 'testimonials']) {
+      for (const t of ['products', 'categories', 'currencies', 'site_settings', 'testimonials']) {
         if (tableNames.includes(t)) {
           const [cnt]: any = await conn.query(`SELECT COUNT(*) as c FROM \`${t}\``);
           counts[t] = cnt[0]?.c ?? 0;

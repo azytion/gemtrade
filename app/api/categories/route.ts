@@ -7,7 +7,7 @@ export const revalidate = 0;
 function normalise(c: any) {
   return {
     ...c,
-    mainCategory: c.mainCategory ?? c.main_category ?? 'lighting',
+    mainCategory: c.mainCategory ?? c.main_category ?? 'gemstones',
     productCount: c.productCount ?? c.product_count ?? 0,
     createdAt: c.createdAt ?? c.created_at,
     updatedAt: c.updatedAt ?? c.updated_at,
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const params = [
       name,
       slug,
-      main_category || 'lighting',
+      main_category || 'gemstones',
       description,
       icon || null,
       image || null,

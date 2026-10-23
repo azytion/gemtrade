@@ -378,7 +378,7 @@ export async function PUT(request: Request) {
           const vResult: any = await query(vSql, [
             v.name.trim(),
             vSlug,
-            updates.category || 'lighting',
+            updates.category || 'sapphires',
             updates.subcategory || null,
             v.model_number || v.modelNumber || null,
             updates.description || '',

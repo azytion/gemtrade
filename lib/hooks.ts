@@ -32,13 +32,6 @@ interface Category {
   product_count: number
 }
 
-interface GalleryItem {
-  id: string
-  title: string
-  description?: string
-  image: string
-  category: string
-}
 
 interface InquiryFormData {
   name: string
@@ -143,44 +136,6 @@ export function useCategories(fallback?: Category[]) {
   return { categories, loading, refetch: fetchCategories }
 }
 
-// ─────────────────────────────────────────────
-// useGallery — fetches from /api/gallery
-// ─────────────────────────────────────────────
-
-export function useGallery(category?: string, fallback?: GalleryItem[]) {
-  const [items, setItems] = useState<GalleryItem[]>(fallback || [])
-  const [loading, setLoading] = useState(true)
-
-  const fetchGallery = useCallback(async () => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams()
-      if (category && category !== "all") params.set("category", category)
-
-      const res = await fetch(`/api/gallery?${params.toString()}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-
-      const data = await res.json()
-      const list: GalleryItem[] = Array.isArray(data) ? data : (data.data || [])
-
-      if (list.length > 0) {
-        setItems(list)
-      } else if (fallback) {
-        setItems(fallback)
-      }
-    } catch {
-      if (fallback) setItems(fallback)
-    } finally {
-      setLoading(false)
-    }
-  }, [category]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    fetchGallery()
-  }, [fetchGallery])
-
-  return { items, loading, refetch: fetchGallery }
-}
 
 // ─────────────────────────────────────────────
 // useSettings — fetches from /api/settings (cached)

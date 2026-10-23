@@ -1,115 +1,121 @@
 import { NextResponse } from 'next/server';
-import mysql from 'mysql2/promise';
+import { query } from '@/lib/mysql';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
-  return handleMigrate(request);
+/**
+ * GET/POST /api/migrate
+ * Applies any pending database schema migrations for GemTrade.
+ * Protected by admin middleware in production.
+ */
+export async function GET() {
+  return handleMigrate();
 }
 
-export async function POST(request: Request) {
-  return handleMigrate(request);
+export async function POST() {
+  return handleMigrate();
 }
 
-async function handleMigrate(request: Request) {
+async function handleMigrate() {
   const logs: string[] = [];
-  function addLog(msg: string) {
-    logs.push(`[${new Date().toISOString().slice(11, 19)}] ${msg}`);
-  }
+  const log = (msg: string) => logs.push(`[${new Date().toISOString().slice(11, 19)}] ${msg}`);
 
-  addLog('Starting product variations database migration...');
+  log('Starting GemTrade schema migration...');
 
-  const dbHost = process.env.MYSQL_HOST || '127.0.0.1';
-  const dbPort = parseInt(process.env.MYSQL_PORT || '3306', 10);
-  const dbUser = process.env.MYSQL_USER || 'root';
-  const dbPass = process.env.MYSQL_PASSWORD || '';
-  const dbName = process.env.MYSQL_DATABASE || 'ocean_lighting';
-
-  addLog(`Connecting to: ${dbName} on ${dbHost}:${dbPort}`);
-
-  let conn;
   try {
-    conn = await mysql.createConnection({
-      host: dbHost,
-      port: dbPort,
-      user: dbUser,
-      password: dbPass,
-      database: dbName,
-      ssl: dbHost !== '127.0.0.1' && dbHost !== 'localhost' ? { rejectUnauthorized: false } : undefined,
-    });
-    addLog('✅ Database connected');
+    const dbName = process.env.MYSQL_DATABASE || 'gemtrade';
+    log(`Target database: ${dbName}`);
 
-    const [columns]: any = await conn.query(
+    // 1. Fetch current columns on products table
+    const columns = await query(
       `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'products'`,
       [dbName]
-    );
-    const existingCols = new Set(columns.map((c: any) => c.COLUMN_NAME.toLowerCase()));
+    ) as any[];
+    const existing = new Set(columns.map((c: any) => c.COLUMN_NAME.toLowerCase()));
 
-    if (!existingCols.has('parent_id')) {
-      addLog('Adding column: parent_id...');
-      await conn.query('ALTER TABLE products ADD COLUMN parent_id INT NULL DEFAULT NULL AFTER id, ADD INDEX idx_parent_id (parent_id)');
-      addLog('✅ Added parent_id column');
-    } else {
-      addLog('• parent_id column already exists');
+    // 2. Gemstone-specific columns
+    const gemCols: { name: string; def: string }[] = [
+      { name: 'price',           def: 'DECIMAL(15,2) DEFAULT NULL' },
+      { name: 'carat',           def: 'DECIMAL(10,3) DEFAULT NULL' },
+      { name: 'dimensions',      def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'origin',          def: 'VARCHAR(150) DEFAULT NULL' },
+      { name: 'cut_shape',       def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'color_grade',     def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'clarity',         def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'treatment',       def: 'VARCHAR(150) DEFAULT NULL' },
+      { name: 'cert_lab',        def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'cert_number',     def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'cert_url',        def: 'VARCHAR(500) DEFAULT NULL' },
+      { name: 'video_url',       def: 'VARCHAR(500) DEFAULT NULL' },
+      { name: 'seller_name',     def: 'VARCHAR(255) DEFAULT NULL' },
+      { name: 'seller_phone',    def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'seller_whatsapp', def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'seller_country',  def: 'VARCHAR(100) DEFAULT NULL' },
+      { name: 'listing_status',  def: `ENUM('available','reserved','sold','pending_review') DEFAULT 'available'` },
+      { name: 'is_exclusive',    def: 'BOOLEAN DEFAULT FALSE' },
+      { name: 'price_per_carat', def: 'DECIMAL(15,2) DEFAULT NULL' },
+    ];
+
+    for (const col of gemCols) {
+      if (!existing.has(col.name)) {
+        await query(`ALTER TABLE products ADD COLUMN ${col.name} ${col.def}`);
+        log(`✅ Added column: ${col.name}`);
+      } else {
+        log(`• ${col.name} already exists`);
+      }
     }
 
-    if (!existingCols.has('is_variant')) {
-      addLog('Adding column: is_variant...');
-      await conn.query('ALTER TABLE products ADD COLUMN is_variant BOOLEAN DEFAULT FALSE AFTER parent_id, ADD INDEX idx_is_variant (is_variant)');
-      addLog('✅ Added is_variant column');
-    } else {
-      addLog('• is_variant column already exists');
+    // 3. Variant columns
+    const variantCols = [
+      { name: 'parent_id',         def: 'INT NULL DEFAULT NULL' },
+      { name: 'is_variant',        def: 'BOOLEAN DEFAULT FALSE' },
+      { name: 'variant_attributes',def: 'JSON NULL' },
+    ];
+    for (const col of variantCols) {
+      if (!existing.has(col.name)) {
+        await query(`ALTER TABLE products ADD COLUMN ${col.name} ${col.def}`);
+        log(`✅ Added column: ${col.name}`);
+      } else {
+        log(`• ${col.name} already exists`);
+      }
     }
 
-    if (!existingCols.has('variant_attributes')) {
-      addLog('Adding column: variant_attributes...');
-      await conn.query('ALTER TABLE products ADD COLUMN variant_attributes JSON NULL AFTER badge');
-      addLog('✅ Added variant_attributes column');
-    } else {
-      addLog('• variant_attributes column already exists');
+    // 4. Currencies table
+    await query(`
+      CREATE TABLE IF NOT EXISTS currencies (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        code VARCHAR(10) NOT NULL UNIQUE,
+        name VARCHAR(100) NOT NULL,
+        symbol VARCHAR(20) NOT NULL,
+        rate DECIMAL(15,6) NOT NULL DEFAULT 1.000000,
+        is_base BOOLEAN DEFAULT FALSE,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    log('✅ currencies table ready');
+
+    const [currCount] = (await query('SELECT COUNT(*) as c FROM currencies')) as any[];
+    if (currCount.c === 0) {
+      await query(`
+        INSERT INTO currencies (code, name, symbol, rate, is_base, is_active) VALUES
+        ('USD','US Dollar','$',1.000000,1,1),
+        ('EUR','Euro','€',0.920000,0,1),
+        ('GBP','British Pound','£',0.790000,0,1),
+        ('LKR','Sri Lankan Rupee','Rs ',300.000000,0,1),
+        ('AED','UAE Dirham','AED ',3.670000,0,1),
+        ('CHF','Swiss Franc','CHF ',0.900000,0,1),
+        ('SGD','Singapore Dollar','S$ ',1.340000,0,1)
+      `);
+      log('✅ Default currencies seeded');
     }
 
-    await conn.end();
-    addLog('🎉 All migrations applied successfully!');
-
-    const accept = request.headers.get('accept') || '';
-    if (accept.includes('text/html')) {
-      return new NextResponse(
-        `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Ocean Lighting — Migration Successful</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0c10; color: #fff; padding: 40px 20px; }
-    .card { max-width: 650px; margin: 0 auto; background: #13151c; border-radius: 16px; padding: 32px; border: 1px solid rgba(212,175,55,0.3); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-    h1 { color: #d4af37; margin-top: 0; font-size: 22px; }
-    .badge { display: inline-block; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); padding: 5px 12px; border-radius: 9999px; font-weight: bold; font-size: 13px; margin-bottom: 16px; }
-    pre { background: #07080a; color: #e2e8f0; padding: 16px; border-radius: 12px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; border: 1px solid rgba(255,255,255,0.08); }
-    .btn { display: inline-block; background: #d4af37; color: #0a0a0c; padding: 10px 20px; text-decoration: none; border-radius: 10px; font-weight: bold; margin-top: 15px; }
-    .btn-ghost { background: transparent; color: #94a3b8; border: 1px solid rgba(255,255,255,0.15); margin-left: 10px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="badge">✅ Variations Migration Completed</div>
-    <h1>Database Schema is Up to Date</h1>
-    <pre>${logs.join('\n')}</pre>
-    <a class="btn" href="/admin/products">Go to Admin Products</a>
-    <a class="btn btn-ghost" href="/lighting">View Catalog</a>
-  </div>
-</body>
-</html>`,
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
-    }
-
+    log('🎉 All migrations applied successfully!');
     return NextResponse.json({ success: true, logs });
+
   } catch (err: any) {
-    if (conn) {
-      try { await conn.end(); } catch (_) {}
-    }
-    addLog(`❌ Error: ${err.message}`);
+    log(`❌ Error: ${err.message}`);
     return NextResponse.json({ success: false, error: err.message, logs }, { status: 500 });
   }
 }
