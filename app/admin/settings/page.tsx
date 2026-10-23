@@ -7,9 +7,9 @@ import { SiteSettings } from "@/lib/types";
 import toast from "react-hot-toast";
 import { clearSettingsCache } from "@/lib/settings-cache";
 
-const inputCls = "w-full px-4 py-3 bg-brand-obsidian text-white border border-white/8 rounded-xl text-sm outline-none focus:border-gold/40 focus:ring-2 focus:ring-gold/8 transition-all placeholder:text-white/20";
-const labelCls = "block text-[10px] font-bold text-white/30 uppercase tracking-widest mb-2";
-const cardCls  = "bg-[#0d0d10] rounded-2xl border border-white/6 p-6 space-y-5";
+const inputCls = "w-full px-4 py-3 bg-[#060F1A] text-white border border-slate-700/80 rounded-xl text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all placeholder:text-slate-500";
+const labelCls = "block text-[10.5px] font-bold text-slate-300 uppercase tracking-wider mb-2";
+const cardCls  = "bg-[#0B192C] rounded-2xl border border-slate-800 p-6 space-y-5 shadow-sm";
 
 const DEFAULT_SETTINGS: SiteSettings = {
   companyName: "",
@@ -36,7 +36,7 @@ export default function AdminSettingsPage() {
   const fetchSettings = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/settings");
+      const res = await fetch("/api/settings", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setSettings({ ...DEFAULT_SETTINGS, ...data });
@@ -70,7 +70,7 @@ export default function AdminSettingsPage() {
   if (loading) return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-bold text-white">Site Settings</h2>
+      <h2 className="font-serif text-2xl font-bold text-white">Site Settings</h2>
         <p className="text-white/30 text-sm mt-0.5">Manage website content and contact information</p>
       </div>
       <div className={cardCls}>
@@ -84,7 +84,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-bold text-white">Site Settings</h2>
+      <h2 className="font-serif text-2xl font-bold text-white">Site Settings</h2>
         <p className="text-white/30 text-sm mt-0.5">Manage website content and contact information</p>
       </div>
 

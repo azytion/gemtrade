@@ -4,47 +4,66 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Package, MessageSquare, FolderOpen, Settings,
-  Eye, ArrowRight, Star, TrendingUp, ArrowUpRight, Users, Quote, Award,
+  Eye, ArrowRight, Star, TrendingUp, DollarSign, Gem,
+  ShieldCheck, Quote, Plus, ExternalLink, Globe, Sparkles
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Category } from "@/lib/types";
 import { getProductImage, handleImageFallback } from "@/lib/image-utils";
 
-const LIGHTING_SLUGS = new Set([
-  "indoor-lighting","outdoor-lighting","commercial-lighting","led-bulbs",
-  "led-tube-lights","led-ceiling-lights","led-strip-lighting",
-  "led-mirror-lights","led-step-lights","electrical-items",
-]);
-
 interface Product {
-  id: string; name: string; slug: string; category: string;
-  shortDescription?: string; short_description?: string; description?: string;
-  images: string[]; isFeatured?: boolean; isNew?: boolean;
-  is_featured?: boolean; is_new?: boolean; badge?: string;
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  modelNumber?: string;
+  model_number?: string;
+  shortDescription?: string;
+  short_description?: string;
+  price?: number;
+  carat?: number;
+  origin?: string;
+  cutShape?: string;
+  certLab?: string;
+  images: string[];
+  isFeatured?: boolean;
+  isNew?: boolean;
+  is_featured?: boolean;
+  is_new?: boolean;
+  badge?: string;
   createdAt?: string;
 }
 
-function normalise(p: Product): Product {
+function normalise(p: any): Product {
   return {
     ...p,
+    id: String(p.id),
+    modelNumber: p.modelNumber || p.model_number || "",
     isFeatured: !!(p.isFeatured ?? p.is_featured),
-    isNew:      !!(p.isNew      ?? p.is_new),
+    isNew: !!(p.isNew ?? p.is_new),
     shortDescription: p.shortDescription || p.short_description || "",
+    price: p.price !== null && p.price !== undefined ? parseFloat(p.price) : 0,
+    carat: p.carat !== null && p.carat !== undefined ? parseFloat(p.carat) : undefined,
+    origin: p.origin || "",
+    cutShape: p.cutShape || p.cut_shape || "",
+    certLab: p.certLab || p.cert_lab || "",
     images: Array.isArray(p.images) ? p.images : [],
   };
 }
 
 export default function AdminDashboardPage() {
-  const [products, setProducts]     = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading]       = useState(true);
+  const [currencies, setCurrencies] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [resP, resC] = await Promise.all([
-        fetch("/api/products"),
-        fetch("/api/categories"),
+      const [resP, resC, resCurr] = await Promise.all([
+        fetch("/api/products", { cache: "no-store" }),
+        fetch("/api/categories", { cache: "no-store" }),
+        fetch("/api/currencies", { cache: "no-store" }),
       ]);
       if (resP.ok) {
         const raw = await resP.json();
@@ -54,250 +73,276 @@ export default function AdminDashboardPage() {
         const rawC = await resC.json();
         setCategories(Array.isArray(rawC) ? rawC : []);
       }
+      if (resCurr.ok) {
+        const rawCurr = await resCurr.json();
+        setCurrencies(Array.isArray(rawCurr) ? rawCurr : []);
+      }
     } catch {
       toast.error("Failed to load dashboard data");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
-  const lightingCount = products.filter(p => LIGHTING_SLUGS.has(p.category)).length;
-  const bathwareCount = products.filter(p => !LIGHTING_SLUGS.has(p.category)).length;
+  const totalVaultValueUSD = products.reduce((acc, p) => acc + (p.price || 0), 0);
+  const featuredCount = products.filter(p => p.isFeatured).length;
+  const newArrivalsCount = products.filter(p => p.isNew).length;
 
   const statCards = [
     {
-      label: "Total Products",
+      label: "Gemstone Inventory",
       value: products.length,
-      sub: "In catalogue",
-      icon: Package,
+      sub: "Active marketplace lots",
+      icon: Gem,
       iconBg: "bg-blue-500/10 text-blue-400",
-      trend: "+4 this month",
+      trend: "Total listed lots",
       href: "/admin/products",
     },
     {
-      label: "Categories",
-      value: categories.length,
-      sub: `${categories.filter(c => LIGHTING_SLUGS.has(c.slug)).length} Lighting · ${categories.filter(c => !LIGHTING_SLUGS.has(c.slug)).length} Bathware`,
-      icon: FolderOpen,
+      label: "Total Vault Value",
+      value: `$${totalVaultValueUSD.toLocaleString("en-US")}`,
+      sub: "Cumulative asking price (USD)",
+      icon: DollarSign,
       iconBg: "bg-gold/10 text-gold",
-      trend: null,
+      trend: "Marketplace inventory",
+      href: "/admin/products",
+    },
+    {
+      label: "Gem Categories",
+      value: categories.length,
+      sub: "Precious, Rare & Rough Tiers",
+      icon: FolderOpen,
+      iconBg: "bg-emerald-500/10 text-emerald-400",
+      trend: `${categories.length} active classifications`,
       href: "/admin/categories",
     },
     {
-      label: "Featured Products",
-      value: products.filter(p => p.isFeatured).length,
-      sub: "Shown on homepage",
-      icon: Star,
-      iconBg: "bg-amber-500/10 text-amber-400",
-      trend: null,
-      href: "/admin/products",
-    },
-    {
-      label: "New Arrivals",
-      value: products.filter(p => p.isNew).length,
-      sub: "Recently added",
-      icon: TrendingUp,
-      iconBg: "bg-green-500/10 text-green-400",
-      trend: null,
-      href: "/admin/products",
+      label: "Currencies & Rates",
+      value: currencies.length || 7,
+      sub: "Active multi-currency rates",
+      icon: Globe,
+      iconBg: "bg-purple-500/10 text-purple-400",
+      trend: "Auto calculated exchange",
+      href: "/admin/currencies",
     },
   ];
 
   const quickActions = [
-    { href: "/admin/products/new", label: "Add New Product", icon: Package, iconBg: "bg-blue-500/10 text-blue-400" },
-    { href: "/admin/categories", label: "Manage Categories", icon: FolderOpen, iconBg: "bg-gold/10 text-gold" },
-    { href: "/admin/testimonials", label: "Testimonials", icon: Quote, iconBg: "bg-amber-500/10 text-amber-400" },
-    { href: "/admin/brands", label: "Partner Brands", icon: Award, iconBg: "bg-green-500/10 text-green-400" },
-    { href: "/admin/inquiries", label: "View Inquiries", icon: MessageSquare, iconBg: "bg-cyan-500/10 text-cyan-400" },
-    { href: "/admin/settings", label: "Site Settings", icon: Settings, iconBg: "bg-purple-500/10 text-purple-400" },
+    { href: "/admin/products/new", label: "List New Gemstone Lot", icon: Plus, iconBg: "bg-gold/10 text-gold" },
+    { href: "/admin/products", label: "Manage Inventory", icon: Package, iconBg: "bg-blue-500/10 text-blue-400" },
+    { href: "/admin/categories", label: "Gem Categories", icon: FolderOpen, iconBg: "bg-emerald-500/10 text-emerald-400" },
+    { href: "/admin/currencies", label: "Exchange Rates", icon: DollarSign, iconBg: "bg-amber-500/10 text-amber-400" },
+    { href: "/admin/testimonials", label: "Buyer Testimonials", icon: Quote, iconBg: "bg-cyan-500/10 text-cyan-400" },
+    { href: "/admin/settings", label: "Platform Settings", icon: Settings, iconBg: "bg-purple-500/10 text-purple-400" },
   ];
 
-  if (loading) return (
-    <div className="space-y-6">
-      <div className="relative rounded-2xl overflow-hidden p-6"
-        style={{ background: "linear-gradient(135deg, #8C6E1C 0%, #D4AF37 60%, #B08D27 100%)" }}>
-        <div className="absolute inset-0 opacity-[0.08]"
-          style={{ backgroundImage: `radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px)`, backgroundSize: "20px 20px" }} />
-        <div className="relative z-10 flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-brand-dark mb-1">Welcome back, Admin 👋</h2>
-            <p className="text-brand-dark/70 text-sm font-light">Ocean Lighting Solutions · Manage your store</p>
-          </div>
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="relative rounded-2xl overflow-hidden p-8 bg-[#0B192C] border border-slate-800 text-center">
+          <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-white/40 text-sm">Loading Azytion GemTrade Dashboard…</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="bg-[#0d0d10] rounded-2xl border border-white/6 p-5">
-            <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
-          </div>
-        ))}
-      </div>
-      <div className="bg-[#0d0d10] rounded-2xl border border-white/6 p-16 text-center">
-        <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-white/30 mt-3 text-sm">Loading dashboard…</p>
-      </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Welcome */}
-      <div className="relative rounded-2xl overflow-hidden p-6"
-        style={{ background: "linear-gradient(135deg, #8C6E1C 0%, #D4AF37 60%, #B08D27 100%)" }}>
-        <div className="absolute inset-0 opacity-[0.08]"
-          style={{ backgroundImage: `radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px)`, backgroundSize: "20px 20px" }} />
-        <div className="relative z-10 flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-brand-dark mb-1">Welcome back, Admin 👋</h2>
-            <p className="text-brand-dark/70 text-sm font-light">Ocean Lighting Solutions · Manage your store</p>
+      {/* Welcome Banner */}
+      <div
+        className="relative rounded-3xl overflow-hidden p-6 sm:p-8 text-white border border-gold/30 shadow-2xl"
+        style={{ background: "linear-gradient(135deg, #060F1A 0%, #0B192C 55%, #112642 100%)" }}
+      >
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold text-[10px] font-bold uppercase tracking-wider border border-gold/30">
+              <Sparkles size={11} />
+              <span>Azytion GemTrade • Vault Admin Console</span>
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Welcome back, Admin Desk 👋
+            </h2>
+            <p className="text-white/60 text-xs sm:text-sm max-w-xl leading-relaxed">
+              Manage certified gemstone listings, seller onboarding, exchange rates, and marketplace categories.
+            </p>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-brand-dark">
-            <div className="text-center">
-              <div className="text-2xl font-bold">{lightingCount}</div>
-              <div className="text-xs font-semibold opacity-70">Lighting</div>
-            </div>
-            <div className="w-px h-10 bg-brand-dark/20" />
-            <div className="text-center">
-              <div className="text-2xl font-bold">{bathwareCount}</div>
-              <div className="text-xs font-semibold opacity-70">Bathware</div>
-            </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href="/admin/products/new"
+              className="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold/90 text-[#151518] font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all"
+            >
+              <Plus size={16} />
+              <span>List Gemstone Lot</span>
+            </Link>
+            <Link
+              href="/"
+              target="_blank"
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all"
+            >
+              <ExternalLink size={14} />
+              <span>View Site</span>
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {statCards.map(stat => (
-          <Link key={stat.label} href={stat.href}
-            className="group bg-[#0d0d10] rounded-2xl border border-white/6 p-5 hover:border-gold/25 transition-all duration-200"
-            style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.3)" }}
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className="p-5 rounded-2xl bg-[#0B192C] border border-slate-800 hover:border-gold/50 shadow-md transition-all group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div className={`w-10 h-10 ${stat.iconBg} rounded-xl flex items-center justify-center`}>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">{stat.label}</span>
+              <div className={`w-9 h-9 rounded-xl ${stat.iconBg} flex items-center justify-center shrink-0`}>
                 <stat.icon size={18} />
               </div>
-              <ArrowUpRight size={15} className="text-white/15 group-hover:text-gold/60 transition-colors" />
             </div>
-            <div className="font-bold text-3xl text-white leading-none mb-1">{stat.value}</div>
-            <div className="text-sm text-white/60 font-medium">{stat.label}</div>
-            <div className="text-[11px] text-white/30 mt-0.5">{stat.sub}</div>
+            <div>
+              <div className="text-2xl font-bold text-white tracking-tight font-serif mb-1 group-hover:text-gold transition-colors">
+                {stat.value}
+              </div>
+              <p className="text-[11px] text-white/40">{stat.sub}</p>
+            </div>
           </Link>
         ))}
       </div>
 
-      {/* Main grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Recent products */}
-        <div className="lg:col-span-2 bg-[#0d0d10] rounded-2xl border border-white/6 overflow-hidden"
-          style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.3)" }}>
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/5">
-            <h3 className="font-semibold text-white text-sm">Recent Products</h3>
-            <Link href="/admin/products" className="text-xs text-gold/70 hover:text-gold flex items-center gap-1 transition-colors">
-              View all <ArrowRight size={12} />
+      {/* Quick Actions Grid */}
+      <div>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+          Quick Management Actions
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {quickActions.map((action) => (
+            <Link
+              key={action.label}
+              href={action.href}
+              className="p-4 rounded-xl bg-[#0B192C] border border-slate-800 hover:border-gold/50 hover:bg-[#0E2038] shadow-sm transition-all group text-center flex flex-col items-center gap-2"
+            >
+              <div className={`w-10 h-10 rounded-xl ${action.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                <action.icon size={18} />
+              </div>
+              <span className="text-xs font-semibold text-slate-200 group-hover:text-gold transition-colors leading-tight">
+                {action.label}
+              </span>
             </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Recent Gemstone Lots Table */}
+      <div className="bg-[#0B192C] rounded-2xl border border-slate-800 shadow-md overflow-hidden">
+        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h3 className="font-serif text-base font-bold text-white">Recent Gemstone Lots</h3>
+            <p className="text-xs text-slate-400">Latest additions to the global certified gemstone catalog</p>
           </div>
-          <div className="divide-y divide-white/4">
-            {products.slice(0, 6).length === 0 ? (
-              <div className="px-5 py-12 text-center">
-                <Package size={28} className="mx-auto mb-2 text-white/10" />
-                <p className="text-white/30 text-sm">No products yet</p>
-              </div>
-            ) : products.slice(0, 6).map(product => (
-              <div key={product.id} className="flex items-center gap-3 px-5 py-3 hover:bg-white/3 transition-colors group">
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-brand-bg shrink-0">
-                  <img
-                    src={getProductImage(product.images?.[0])}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                    onError={handleImageFallback}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-white/80 truncate group-hover:text-white transition-colors">
-                    {product.name}
-                  </div>
-                  <div className="text-[11px] text-white/30 capitalize">{product.category?.replace(/-/g, " ")}</div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {product.isFeatured && (
-                    <span className="text-[10px] bg-gold/10 text-gold px-2 py-0.5 rounded-full border border-gold/15">
-                      Featured
-                    </span>
-                  )}
-                  {product.isNew && (
-                    <span className="text-[10px] bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full border border-green-500/15">
-                      New
-                    </span>
-                  )}
-                  <Link href={`/products/${product.slug}`} target="_blank"
-                    className="p-1.5 text-white/20 hover:text-gold hover:bg-gold/8 rounded-lg transition-colors">
-                    <Eye size={13} />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Link
+            href="/admin/products"
+            className="text-xs font-semibold text-gold hover:underline flex items-center gap-1"
+          >
+            <span>View All ({products.length})</span>
+            <ArrowRight size={13} />
+          </Link>
         </div>
 
-        {/* Side panel */}
-        <div className="space-y-4">
-          {/* Quick actions */}
-          <div className="bg-[#0d0d10] rounded-2xl border border-white/6 overflow-hidden"
-            style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.3)" }}>
-            <div className="px-5 py-4 border-b border-white/5">
-              <h3 className="font-semibold text-white text-sm">Quick Actions</h3>
-            </div>
-            <div className="p-3 space-y-0.5">
-              {quickActions.map(action => (
-                <Link key={action.href} href={action.href}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/4 transition-colors group">
-                  <div className={`w-8 h-8 ${action.iconBg} rounded-lg flex items-center justify-center shrink-0`}>
-                    <action.icon size={15} />
-                  </div>
-                  <span className="text-sm text-white/50 group-hover:text-white transition-colors flex-1">
-                    {action.label}
-                  </span>
-                  {(action as any).badge && (
-                    <span className="w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                      {(action as any).badge}
-                    </span>
-                  )}
-                  <ArrowRight size={13} className="text-white/15 group-hover:text-white/40 transition-colors" />
-                </Link>
-              ))}
-            </div>
-          </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px]">
+            <thead>
+              <tr className="border-b border-slate-800 bg-[#060F1A]">
+                <th className="text-left px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gemstone</th>
+                <th className="text-left px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Category</th>
+                <th className="text-left px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Weight & Origin</th>
+                <th className="text-left px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Asking Price</th>
+                <th className="text-left px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Certification</th>
+                <th className="text-right px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {products.slice(0, 6).map((product) => (
+                <tr key={product.id} className="hover:bg-white/[0.02] transition-colors group">
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#0a0a0c] shrink-0 border border-white/8">
+                        <img
+                          src={getProductImage(product.images?.[0])}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          onError={handleImageFallback}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white/90 truncate max-w-[220px] group-hover:text-gold transition-colors">
+                          {product.name}
+                        </div>
+                        <div className="text-[10px] text-white/35 font-mono">
+                          {product.modelNumber || "AZ-GEM"}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
 
-          {/* Catalogue breakdown */}
-          <div className="bg-[#0d0d10] rounded-2xl border border-white/6 p-5"
-            style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.3)" }}>
-            <h3 className="font-semibold text-white text-sm mb-4 flex items-center gap-2">
-              <Users size={15} className="text-gold/60" /> Catalogue Split
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-white/50">Lighting & Electrical</span>
-                  <span className="text-xs font-bold text-white">{lightingCount}</span>
-                </div>
-                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                  <div className="h-full bg-gold rounded-full transition-all duration-500"
-                    style={{ width: `${products.length > 0 ? (lightingCount / products.length) * 100 : 0}%` }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-white/50">Bathware & Plumbing</span>
-                  <span className="text-xs font-bold text-white">{bathwareCount}</span>
-                </div>
-                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-400 rounded-full transition-all duration-500"
-                    style={{ width: `${products.length > 0 ? (bathwareCount / products.length) * 100 : 0}%` }} />
-                </div>
-              </div>
-            </div>
-          </div>
+                  <td className="px-4 py-3.5">
+                    <span className="text-[11px] text-white/60 capitalize bg-white/4 px-2 py-0.5 rounded border border-white/6">
+                      {product.category?.replace(/-/g, " ")}
+                    </span>
+                  </td>
+
+                  <td className="px-4 py-3.5">
+                    <div className="text-xs text-white/80 font-medium">
+                      {product.carat ? `${product.carat} ct` : "—"}
+                    </div>
+                    <div className="text-[10px] text-white/35 truncate max-w-[140px]">
+                      {product.origin || "Verified Origin"}
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-3.5">
+                    <span className="text-xs font-bold text-gold font-mono">
+                      {product.price ? `$${product.price.toLocaleString("en-US")}` : "Inquire"}
+                    </span>
+                  </td>
+
+                  <td className="px-4 py-3.5">
+                    <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 inline-flex items-center gap-1">
+                      <ShieldCheck size={11} />
+                      {product.certLab || "Certified"}
+                    </span>
+                  </td>
+
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Link
+                        href={`/gemstones/${product.slug}`}
+                        target="_blank"
+                        className="p-1.5 text-white/30 hover:text-gold hover:bg-gold/10 rounded-lg transition-colors"
+                        title="View live"
+                      >
+                        <ExternalLink size={14} />
+                      </Link>
+                      <Link
+                        href={`/admin/products/${product.id}/edit`}
+                        className="px-2.5 py-1 text-xs font-semibold text-white/50 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all"
+                      >
+                        Edit
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

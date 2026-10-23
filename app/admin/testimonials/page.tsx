@@ -6,8 +6,8 @@ import { createTestimonial, updateTestimonial, deleteTestimonial } from "@/lib/a
 import { Testimonial } from "@/lib/types";
 import toast from "react-hot-toast";
 
-const inputCls = "w-full px-4 py-3 bg-brand-obsidian text-white border border-white/8 rounded-xl text-sm outline-none focus:border-gold/40 focus:ring-2 focus:ring-gold/8 transition-all placeholder:text-white/20";
-const labelCls = "block text-[10px] font-bold text-white/30 uppercase tracking-widest mb-2";
+const inputCls = "w-full px-4 py-3 bg-[#060F1A] text-white border border-slate-700/80 rounded-xl text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all placeholder:text-slate-500";
+const labelCls = "block text-[10.5px] font-bold text-slate-300 uppercase tracking-wider mb-2";
 
 export default function AdminTestimonialsPage() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -28,7 +28,7 @@ export default function AdminTestimonialsPage() {
   const fetchTestimonials = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/testimonials");
+      const res = await fetch("/api/testimonials", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setTestimonials(Array.isArray(data) ? data : []);
@@ -112,12 +112,12 @@ export default function AdminTestimonialsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">Testimonials</h2>
-          <p className="text-white/30 text-sm mt-0.5">Manage customer reviews and client quotes</p>
+          <h2 className="font-serif text-2xl font-bold text-white tracking-tight">Testimonials</h2>
+          <p className="text-slate-400 text-xs sm:text-sm mt-0.5">Manage international buyer reviews and connoisseur endorsements</p>
         </div>
         <button
           onClick={openAddModal}
-          className="inline-flex items-center gap-2 bg-gold hover:bg-gold-600 text-brand-dark font-bold px-5 py-2.5 rounded-xl transition-all hover:shadow-gold-glow"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-[#C59E3F] to-[#DFC27F] hover:from-[#DFC27F] hover:to-[#C59E3F] text-[#0B192C] font-bold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-gold/20 cursor-pointer"
         >
           <Plus size={17} /> Add Testimonial
         </button>
@@ -125,12 +125,12 @@ export default function AdminTestimonialsPage() {
 
       {/* Grid List */}
       {loading ? (
-        <div className="bg-[#0d0d10] rounded-2xl border border-white/6 p-16 text-center">
+        <div className="bg-[#0B192C] rounded-2xl border border-slate-800 p-16 text-center">
           <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-white/30 mt-3 text-sm">Loading testimonials…</p>
         </div>
       ) : testimonials.length === 0 ? (
-        <div className="bg-[#0d0d10] rounded-2xl border border-white/6 p-16 text-center">
+        <div className="bg-[#0B192C] rounded-2xl border border-slate-800 p-16 text-center">
           <Quote size={32} className="mx-auto text-white/20 mb-3" />
           <p className="text-white/40 text-sm">No testimonials added yet.</p>
         </div>
@@ -139,11 +139,11 @@ export default function AdminTestimonialsPage() {
           {testimonials.map((t) => (
             <div
               key={t.id}
-              className="bg-[#0d0d10] rounded-2xl border border-white/6 p-6 space-y-4 relative group hover:border-gold/30 transition-all"
+              className="bg-[#0B192C] rounded-2xl border border-slate-800 p-6 space-y-4 relative group hover:border-gold/40 shadow-sm transition-all"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold font-bold text-sm overflow-hidden shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-gold/15 border border-gold/30 flex items-center justify-center text-gold font-bold text-sm overflow-hidden shrink-0">
                     {t.avatar ? (
                       <img src={t.avatar} alt={t.name} className="w-full h-full object-cover" />
                     ) : (
@@ -199,9 +199,9 @@ export default function AdminTestimonialsPage() {
       {/* Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0d0d10] border border-white/10 rounded-2xl max-w-lg w-full p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-white/6 pb-4">
-              <h3 className="font-display font-bold text-white text-lg">
+          <div className="bg-[#0B192C] border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <h3 className="font-serif font-bold text-white text-lg tracking-tight">
                 {editingItem ? "Edit Testimonial" : "Add Testimonial"}
               </h3>
               <button
@@ -221,7 +221,7 @@ export default function AdminTestimonialsPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className={inputCls}
-                  placeholder="e.g. Dilshan Fernando"
+                  placeholder="e.g. Jean-Luc Moreau"
                 />
               </div>
 
@@ -233,17 +233,17 @@ export default function AdminTestimonialsPage() {
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                     className={inputCls}
-                    placeholder="e.g. Architect"
+                    placeholder="e.g. Senior Gemologist & Buyer"
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>Company</label>
+                  <label className={labelCls}>Company / Location</label>
                   <input
                     type="text"
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     className={inputCls}
-                    placeholder="e.g. Studio Forma"
+                    placeholder="e.g. Place Vendôme, Paris"
                   />
                 </div>
               </div>

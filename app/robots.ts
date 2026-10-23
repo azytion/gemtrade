@@ -5,6 +5,6 @@ export default function robots() {
       allow: '/',
       disallow: ['/admin/', '/api/'],
     },
-    sitemap: 'https://www.oceanlighting.lk/sitemap.xml',
+    sitemap: 'https://azytiongemtrade.com/sitemap.xml',
   }
 }

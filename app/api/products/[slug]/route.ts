@@ -36,6 +36,23 @@ function formatProduct(p: any) {
     isNew: !!(p.is_new || p.isNew),
     shortDescription: p.short_description || p.shortDescription || '',
     short_description: p.short_description || p.shortDescription || '',
+    price: p.price !== null && p.price !== undefined ? parseFloat(p.price) : 0,
+    carat: p.carat !== null && p.carat !== undefined ? (typeof p.carat === 'number' ? p.carat : parseFloat(p.carat)) : null,
+    origin: p.origin || '',
+    cutShape: p.cut_shape || '',
+    cut_shape: p.cut_shape || '',
+    colorGrade: p.color_grade || '',
+    color_grade: p.color_grade || '',
+    treatment: p.treatment || '',
+    certLab: p.cert_lab || '',
+    cert_lab: p.cert_lab || '',
+    dimensions: p.dimensions || '',
+    sellerName: p.seller_name || '',
+    seller_name: p.seller_name || '',
+    sellerPhone: p.seller_phone || '',
+    seller_phone: p.seller_phone || '',
+    sellerWhatsApp: p.seller_whatsapp || '',
+    seller_whatsapp: p.seller_whatsapp || '',
     createdAt: p.created_at || p.createdAt,
     updatedAt: p.updated_at || p.updatedAt,
   };
@@ -102,7 +119,9 @@ export async function PUT(
     const allowedFields = [
       'name', 'category', 'subcategory', 'model_number',
       'description', 'short_description', 'badge', 'is_featured', 'is_new',
-      'parent_id', 'is_variant'
+      'parent_id', 'is_variant',
+      'price', 'carat', 'origin', 'cut_shape', 'color_grade', 'treatment',
+      'cert_lab', 'dimensions', 'seller_name', 'seller_phone', 'seller_whatsapp'
     ];
     const jsonFields = ['images', 'specifications', 'features', 'variant_attributes'];
 

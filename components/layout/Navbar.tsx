@@ -1,370 +1,529 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, Phone, ChevronDown, Heart, GitCompare, Search,
-  Lightbulb, Droplets, Home, Images, Building2, Info, Mail,
+  Diamond, Menu, X, Heart, Search, ChevronDown,
+  Sparkles, Phone, Mail, Globe, ArrowRight, ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useWishlist } from "@/context/WishlistContext";
-import { useCompare } from "@/context/CompareContext";
+import { useCurrency, CurrencyCode } from "@/context/CurrencyContext";
+import { useWhatsApp } from "@/context/WhatsAppContext";
+import { GEMSTONE_CATEGORIES } from "@/lib/gemstones-data";
 import SearchModal from "@/components/ui/SearchModal";
-import Image from "next/image";
-import { fetchSettingsCached } from "@/lib/settings-cache";
-import { Category } from "@/lib/types";
-
-interface NavCategory {
-  href: string;
-  label: string;
-  icon: string;
-}
-
-const defaultSiteSettings = {
-  address: "",
-  telephone: "",
-  mobile: "",
-  email: "",
-};
 
 export default function Navbar() {
-  const [isScrolled,     setIsScrolled]     = useState(false);
-  const [isMobileOpen,   setIsMobileOpen]   = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string|null>(null);
-  const [searchOpen,     setSearchOpen]     = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<string|null>(null);
-  const [siteSettings, setSiteSettings] = useState<any>(defaultSiteSettings);
-  const [isLoading, setIsLoading] = useState(true);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-
-  useEffect(() => {
-    fetchSettingsCached()
-      .then((data) => setSiteSettings(data))
-      .catch((err) => console.error("Failed to fetch settings:", err))
-      .finally(() => setIsLoading(false));
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadCats() {
-      try {
-        const res = await fetch("/api/categories", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (!cancelled) setCategories(Array.isArray(data) ? data : []);
-        }
-      } catch (err) {
-        console.error("Failed to load nav categories:", err);
-      } finally {
-        if (!cancelled) setCategoriesLoading(false);
-      }
-    }
-    loadCats();
-    return () => { cancelled = true; };
-  }, []);
-
-  const LIGHTING_CATS: NavCategory[] = categories
-    .filter(c => (c.mainCategory ?? c.main_category) === "lighting")
-    .map(c => ({
-      href: `/lighting?category=${c.slug}`,
-      label: c.name,
-      icon: c.icon || "💡",
-    }));
-
-  const BATHWARE_CATS: NavCategory[] = categories
-    .filter(c => (c.mainCategory ?? c.main_category) === "bathware")
-    .map(c => ({
-      href: `/bathware?category=${c.slug}`,
-      label: c.name,
-      icon: c.icon || "🚽",
-    }));
-
   const pathname = usePathname();
+  const [scrollY, setScrollY] = useState(0);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+
   const { items: wishlistItems } = useWishlist();
-  const { items: compareItems }  = useCompare();
+  const { currency, setCurrency, currenciesList } = useCurrency();
+  const { openWhatsApp } = useWhatsApp();
+
+  const activeCurrencies = currenciesList && currenciesList.length > 0
+    ? currenciesList.slice(0, 6).map((c) => c.code)
+    : ["USD", "EUR", "GBP", "LKR", "AED"];
+
+  const [categories, setCategories] = useState<any[]>(GEMSTONE_CATEGORIES);
+
+  const loadNavCategories = async () => {
+    try {
+      const res = await fetch("/api/categories", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(data);
+        }
+      }
+    } catch (err) {
+      console.error("Navbar categories fetch error:", err);
+    }
+  };
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    loadNavCategories();
+    window.addEventListener("focus", loadNavCategories);
+    return () => window.removeEventListener("focus", loadNavCategories);
   }, []);
 
-  useEffect(() => { setIsMobileOpen(false); setMobileExpanded(null); }, [pathname]);
-
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setSearchOpen(true); }
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isLightingActive = pathname.startsWith("/lighting") || (pathname === "/products" && false);
-  const isBathwareActive = pathname.startsWith("/bathware");
+  useEffect(() => {
+    setIsMobileOpen(false);
+    setActiveDropdown(null);
+  }, [pathname]);
+
+  // Keyboard shortcut Ctrl+K / Cmd+K for search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Auto color detection: on homepage top (< 480px) the background is the dark hero
+  const isHomePage = pathname === "/";
+  const isDarkHero = isHomePage && scrollY < 480;
 
   return (
     <>
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {/* ── Top bar ── */}
-      <div className="bg-brand-dark text-white py-2 hidden lg:block border-b border-white/5">
-        <div className="container-custom flex justify-between items-center">
-          <span className="text-brand-text/60 text-xs tracking-wide flex items-center gap-1.5">
-            <span className="text-gold text-xs">📍</span>
-            {siteSettings.address}
-          </span>
-          <div className="flex items-center gap-5 text-xs">
-            <a href={`tel:${siteSettings.telephone?.replace(/\s/g,"")}`} className="flex items-center gap-1.5 text-brand-text/70 hover:text-gold transition-colors">
-              <Phone size={11} className="text-gold" />{siteSettings.telephone}
+      {/* ── Top Utility Bar: Deep Luxury Imperial Navy (#0B192C) ── */}
+      <div className="bg-[#0B192C] text-white text-xs border-b border-slate-800/80 hidden sm:block">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
+          {/* Left: Direct Support Phone Lines & WhatsApp modal trigger */}
+          <div className="flex items-center space-x-6 text-slate-300">
+            <button
+              onClick={() => openWhatsApp()}
+              className="flex items-center gap-1.5 hover:text-gold transition-colors cursor-pointer text-left"
+              title="Select Azytion WhatsApp Line"
+            >
+              <Phone size={12} className="text-gold" />
+              <span className="font-medium">+94 72 3344 070</span>
+            </button>
+            <button
+              onClick={() => openWhatsApp()}
+              className="hidden md:flex items-center gap-1.5 hover:text-gold transition-colors cursor-pointer text-left"
+              title="Select Azytion WhatsApp Line"
+            >
+              <Phone size={12} className="text-gold" />
+              <span className="font-medium">+94 75 533 1445</span>
+            </button>
+            <a
+              href="mailto:azytionlk@gmail.com"
+              className="hidden lg:flex items-center gap-1.5 hover:text-gold transition-colors"
+            >
+              <Mail size={12} className="text-gold" />
+              <span>azytionlk@gmail.com</span>
             </a>
-            <a href={`tel:${siteSettings.mobile?.replace(/\s/g,"")}`} className="flex items-center gap-1.5 text-brand-text/70 hover:text-gold transition-colors">
-              <Phone size={11} className="text-gold" />{siteSettings.mobile}
-            </a>
-            <a href={`mailto:${siteSettings.email}`} className="text-brand-text/70 hover:text-gold transition-colors">
-              {siteSettings.email}
-            </a>
+          </div>
+
+          {/* Right: Launch Promo & Currency Selector */}
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-1.5 text-xs">
+              <span className="px-2 py-0.5 rounded-full bg-gold/20 text-[#EBD8AC] text-[10px] font-bold uppercase tracking-wider border border-gold/30 flex items-center gap-1">
+                <Sparkles size={10} className="text-gold" /> Launch Special
+              </span>
+              <span className="text-slate-300 text-[11px]">Free Listing for All Sellers</span>
+            </div>
+
+            <div className="h-3 w-px bg-slate-700 hidden sm:block" />
+
+            {/* Currency Selector */}
+            <div className="flex items-center gap-1">
+              <Globe size={11} className="text-gold" />
+              <div className="flex items-center space-x-1">
+                {activeCurrencies.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCurrency(c)}
+                    className={cn(
+                      "px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer",
+                      currency === c
+                        ? "bg-gold text-[#0B192C]"
+                        : "text-slate-400 hover:text-white"
+                    )}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Main nav ── */}
-      <nav className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
-        isScrolled
-          ? "bg-brand-obsidian/96 backdrop-blur-lg shadow-xl border-b border-brand-border"
-          : "bg-brand-obsidian border-b border-brand-border"
-      )}>
-        <div className="container-custom">
-          <div className="flex items-center justify-between h-16 md:h-[72px] gap-4">
-
-            {/* Logo */}
-            <Link href="/" className="flex items-center shrink-0 group">
+      {/* ── Main Sticky Header: Dynamic Auto-Color Contrast ── */}
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full transition-all duration-300",
+          isDarkHero
+            ? "bg-slate-950/85 backdrop-blur-md border-b border-white/10 text-white shadow-lg"
+            : "bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 shadow-xs"
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
+          {/* ── Brand Logo with Official User-Provided Azytion Mark & Compact Sleek Typography ── */}
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-white border border-slate-200 p-0.5 flex items-center justify-center shadow-xs group-hover:border-gold transition-colors shrink-0">
               <img
-                src="/logo.png"
-                alt="Ocean Lighting Solutions"
-                className="h-10 md:h-12 w-auto object-contain group-hover:opacity-90 transition-opacity"
+                src="/azytion-logo.png"
+                alt="Azytion GemTrade"
+                className="w-full h-full object-contain"
               />
-            </Link>
-
-            {/* Desktop nav */}
-            <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
-
-              {/* Home */}
-              <Link href="/" className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200", pathname === "/" ? "text-gold bg-gold/10" : "text-brand-text/70 hover:text-gold hover:bg-gold/8")}>
-                <Home size={14} /> Home
-              </Link>
-
-              {/* Lighting mega-menu */}
-              <div
-                className="relative"
-                onMouseEnter={() => setActiveDropdown("lighting")}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <Link href="/lighting" className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200", isLightingActive ? "text-gold bg-gold/10" : "text-brand-text/70 hover:text-gold hover:bg-gold/8")}>
-                  <Lightbulb size={14} /> Lighting
-                  <ChevronDown size={13} className={cn("transition-transform duration-200", activeDropdown === "lighting" ? "rotate-180 text-gold" : "")} />
-                </Link>
-                {activeDropdown === "lighting" && (
-                  <div className="absolute top-full left-0 mt-1 w-72 bg-brand-charcoal rounded-2xl shadow-2xl border border-brand-border overflow-hidden z-50 animate-fade-in">
-                    <div className="p-2">
-                      <div className="text-[10px] font-bold text-brand-text/40 uppercase tracking-widest px-3 py-2">Lighting & Electrical</div>
-                      {LIGHTING_CATS.length > 0 ? LIGHTING_CATS.map(c => (
-                        <Link key={c.href} href={c.href}
-                          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-brand-text/80 hover:bg-gold/10 hover:text-gold transition-all group/item"
-                        >
-                          <span className="text-base w-5 text-center">{c.icon}</span>
-                          <span>{c.label}</span>
-                        </Link>
-                      )) : (
-                        <div className="px-3 py-3 text-xs text-white/20">Loading categories…</div>
-                      )}
-                      <div className="border-t border-brand-border mt-2 pt-2 px-3 pb-1">
-                        <Link href="/lighting" className="text-xs text-gold font-semibold hover:underline">View all lighting →</Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Bathware mega-menu */}
-              <div
-                className="relative"
-                onMouseEnter={() => setActiveDropdown("bathware")}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <Link href="/bathware" className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200", isBathwareActive ? "text-gold bg-gold/10" : "text-brand-text/70 hover:text-gold hover:bg-gold/8")}>
-                  <Droplets size={14} /> Bathware
-                  <ChevronDown size={13} className={cn("transition-transform duration-200", activeDropdown === "bathware" ? "rotate-180 text-gold" : "")} />
-                </Link>
-                {activeDropdown === "bathware" && (
-                  <div className="absolute top-full left-0 mt-1 w-72 bg-brand-charcoal rounded-2xl shadow-2xl border border-brand-border overflow-hidden z-50 animate-fade-in">
-                    <div className="p-2">
-                      <div className="text-[10px] font-bold text-brand-text/40 uppercase tracking-widest px-3 py-2">Bathware & Plumbing</div>
-                      {BATHWARE_CATS.length > 0 ? BATHWARE_CATS.map(c => (
-                        <Link key={c.href} href={c.href}
-                          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-brand-text/80 hover:bg-gold/10 hover:text-gold transition-all group/item"
-                        >
-                          <span className="text-base w-5 text-center">{c.icon}</span>
-                          <span>{c.label}</span>
-                        </Link>
-                      )) : (
-                        <div className="px-3 py-3 text-xs text-white/20">Loading categories…</div>
-                      )}
-                      <div className="border-t border-brand-border mt-2 pt-2 px-3 pb-1">
-                        <Link href="/bathware" className="text-xs text-gold font-semibold hover:underline">View all bathware →</Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {[
-                { href: "/projects", label: "Projects",  Icon: Building2 },
-                { href: "/gallery",  label: "Gallery",   Icon: Images },
-                { href: "/about",    label: "About",     Icon: Info },
-                { href: "/contact",  label: "Contact",   Icon: Mail },
-              ].map(({ href, label, Icon }) => (
-                <Link key={href} href={href}
-                  className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                    pathname === href ? "text-gold bg-gold/10" : "text-brand-text/70 hover:text-gold hover:bg-gold/8"
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-baseline tracking-tight">
+                <span
+                  className={cn(
+                    "font-sans text-base sm:text-lg font-black leading-none transition-colors",
+                    isDarkHero ? "text-white" : "text-slate-950"
                   )}
                 >
-                  <Icon size={14} /> {label}
-                </Link>
-              ))}
-            </div>
-
-            {/* Right actions */}
-            <div className="hidden lg:flex items-center gap-1 shrink-0">
-              {/* Search icon button */}
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2.5 rounded-xl text-brand-text/60 hover:text-gold hover:bg-gold/10 border border-transparent hover:border-gold/20 transition-all group"
-                aria-label="Search (⌘K)"
-                title="Search (⌘K)"
-              >
-                <Search size={18} />
-              </button>
-
-              {/* Wishlist */}
-              <Link href="/wishlist" className="relative p-2.5 rounded-xl text-brand-text/60 hover:text-gold hover:bg-gold/10 border border-transparent hover:border-gold/20 transition-all" aria-label="Wishlist">
-                <Heart size={18} />
-                {wishlistItems.length > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none">
-                    {wishlistItems.length}
-                  </span>
+                  AZYTION
+                </span>
+                <span className="font-sans text-base sm:text-lg font-bold text-gold ml-1 leading-none">
+                  GEMTRADE
+                </span>
+              </div>
+              <span
+                className={cn(
+                  "text-[9.5px] sm:text-[10px] font-semibold tracking-normal block leading-tight mt-0.5 transition-colors",
+                  isDarkHero ? "text-slate-400" : "text-slate-500"
                 )}
-              </Link>
-
-              {/* Compare */}
-              {compareItems.length > 0 && (
-                <Link href="/compare" className="relative p-2.5 rounded-xl text-brand-text/60 hover:text-gold hover:bg-gold/10 border border-transparent hover:border-gold/20 transition-all" aria-label="Compare">
-                  <GitCompare size={18} />
-                  <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 bg-gold text-brand-dark text-[9px] font-bold rounded-full flex items-center justify-center leading-none">
-                    {compareItems.length}
-                  </span>
-                </Link>
-              )}
-
-              {/* Get Quote CTA */}
-              <Link
-                href="/contact"
-                className="ml-1 bg-gold hover:bg-gold-600 text-brand-dark text-sm font-bold px-5 py-2.5 rounded-xl transition-all duration-200 hover:shadow-gold-glow whitespace-nowrap"
               >
-                Get Quote
+                Global Gemstone Marketplace
+              </span>
+            </div>
+          </Link>
+
+          {/* ── Desktop Navigation Links ── */}
+          <nav className="hidden lg:flex items-center space-x-1">
+            {/* Marketplace Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setActiveDropdown("marketplace")}
+              onMouseLeave={() => setActiveDropdown(null)}
+            >
+              <Link
+                href="/gemstones"
+                className={cn(
+                  "px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5",
+                  pathname.startsWith("/gemstones")
+                    ? "text-gold font-semibold"
+                    : isDarkHero
+                    ? "text-slate-200 hover:text-white"
+                    : "text-slate-700 hover:text-[#0B192C]"
+                )}
+              >
+                <span>Marketplace</span>
+                <ChevronDown
+                  size={13}
+                  className={cn(
+                    "transition-transform",
+                    isDarkHero ? "text-slate-400" : "text-slate-500",
+                    activeDropdown === "marketplace" ? "rotate-180 text-gold" : ""
+                  )}
+                />
               </Link>
+
+              {activeDropdown === "marketplace" && (
+                <div className="absolute top-full left-0 w-80 pt-2 z-50 animate-fade-in">
+                  <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-2 space-y-1 text-slate-900">
+                    <div className="px-3 py-2 border-b border-slate-100 mb-1 flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        Precious Categories
+                      </span>
+                      <Link
+                        href="/gemstones"
+                        className="text-[10px] text-gold font-bold hover:underline"
+                      >
+                        View All Vault →
+                      </Link>
+                    </div>
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.id || cat.slug}
+                        href={`/gemstones?category=${cat.slug}`}
+                        className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-50 hover:text-[#0B192C] transition-colors"
+                      >
+                        <span className="flex items-center gap-2.5 font-medium">
+                          <span>{cat.icon || "💎"}</span>
+                          <span>{cat.name}</span>
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                          {cat.productCount ?? cat.product_count ?? 0}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Mobile: search + menu */}
-            <div className="lg:hidden flex items-center gap-2">
-              <button onClick={() => setSearchOpen(true)} className="p-2 rounded-lg text-brand-text/60 hover:text-gold hover:bg-gold/10 transition-colors" aria-label="Search">
-                <Search size={20} />
+            {/* How It Works */}
+            <Link
+              href="/how-it-works"
+              className={cn(
+                "px-3.5 py-2 rounded-lg text-sm font-medium transition-colors",
+                pathname === "/how-it-works"
+                  ? "text-gold font-semibold"
+                  : isDarkHero
+                  ? "text-slate-200 hover:text-white"
+                  : "text-slate-700 hover:text-[#0B192C]"
+              )}
+            >
+              How It Works
+            </Link>
+
+            {/* Listing Plans */}
+            <Link
+              href="/pricing"
+              className={cn(
+                "px-3.5 py-2 rounded-lg text-sm font-medium transition-colors",
+                pathname === "/pricing"
+                  ? "text-gold font-semibold"
+                  : isDarkHero
+                  ? "text-slate-200 hover:text-white"
+                  : "text-slate-700 hover:text-[#0B192C]"
+              )}
+            >
+              Listing Plans
+            </Link>
+
+            {/* About */}
+            <Link
+              href="/about"
+              className={cn(
+                "px-3.5 py-2 rounded-lg text-sm font-medium transition-colors",
+                pathname === "/about"
+                  ? "text-gold font-semibold"
+                  : isDarkHero
+                  ? "text-slate-200 hover:text-white"
+                  : "text-slate-700 hover:text-[#0B192C]"
+              )}
+            >
+              About
+            </Link>
+
+            {/* Contact */}
+            <Link
+              href="/contact"
+              className={cn(
+                "px-3.5 py-2 rounded-lg text-sm font-medium transition-colors",
+                pathname === "/contact"
+                  ? "text-gold font-semibold"
+                  : isDarkHero
+                  ? "text-slate-200 hover:text-white"
+                  : "text-slate-700 hover:text-[#0B192C]"
+              )}
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* ── Right Actions: Search Icon Button, Wishlist, List a Gem CTA ── */}
+          <div className="flex items-center gap-2.5">
+            {/* Search Icon Button */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              className={cn(
+                "w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-colors flex items-center justify-center cursor-pointer shadow-xs",
+                isDarkHero
+                  ? "border-white/20 text-white hover:border-gold hover:bg-white/10"
+                  : "border-slate-200 text-slate-700 hover:text-gold hover:border-gold hover:bg-slate-50"
+              )}
+              title="Search Gemstones (Ctrl + K)"
+              aria-label="Open Search Panel"
+            >
+              <Search size={16} />
+            </button>
+
+            {/* Wishlist / Saved Lots */}
+            <Link
+              href="/wishlist"
+              className={cn(
+                "relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-colors flex items-center justify-center cursor-pointer shadow-xs",
+                isDarkHero
+                  ? "border-white/20 text-white hover:text-rose-400 hover:border-rose-400 hover:bg-white/10"
+                  : "border-slate-200 text-slate-700 hover:text-rose-600 hover:border-rose-300 hover:bg-slate-50"
+              )}
+              title="Private Vault / Saved Lots"
+              aria-label="Wishlist"
+            >
+              <Heart size={16} />
+              {wishlistItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
+                  {wishlistItems.length}
+                </span>
+              )}
+            </Link>
+
+            {/* Primary Action Button: "List a Gem (Free)" */}
+            <button
+              onClick={() => openWhatsApp({
+                message: "Hello Azytion GemTrade Desk,\n\nI want to list my certified gemstones in the marketplace. Please guide me on sharing the gemological details, certificates, and photos for onboarding."
+              })}
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B192C] text-white hover:bg-gold hover:text-slate-950 shadow-xs transition-all duration-200 border border-slate-700 cursor-pointer"
+            >
+              <Sparkles size={13} className="text-gold" />
+              <span>List a Gem (Free)</span>
+            </button>
+
+            {/* Mobile Menu Toggle Button */}
+            <button
+              onClick={() => setIsMobileOpen(!isMobileOpen)}
+              className={cn(
+                "w-9 h-9 rounded-xl border lg:hidden flex items-center justify-center cursor-pointer transition-colors",
+                isDarkHero
+                  ? "border-white/20 text-white hover:bg-white/10"
+                  : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              )}
+              aria-label="Toggle navigation menu"
+            >
+              {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Robust Mobile Drawer: Fixed Relative to Viewport with Independent Top Offset ── */}
+      {isMobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 animate-fade-in">
+          {/* Backdrop Overlay: Tap to close */}
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setIsMobileOpen(false)}
+          />
+
+          {/* Drawer Content */}
+          <div className="fixed top-0 right-0 bottom-0 w-full max-w-xs sm:max-w-sm bg-white shadow-2xl z-50 flex flex-col justify-between overflow-y-auto border-l border-slate-200 p-5">
+            <div className="space-y-4">
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <img src="/azytion-logo.png" alt="" className="w-7 h-7 object-contain" />
+                  <span className="font-sans font-black text-sm text-slate-950">AZYTION</span>
+                  <span className="font-sans font-bold text-sm text-gold">GEMTRADE</span>
+                </div>
+                <button
+                  onClick={() => setIsMobileOpen(false)}
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* WhatsApp VIP Quick Choice */}
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 space-y-1.5 text-xs">
+                <div className="font-bold text-emerald-950 flex items-center justify-between">
+                  <span>Azytion Concierge Lines</span>
+                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-200/70 text-emerald-900 text-[9px] font-bold">24/7 Desk</span>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsMobileOpen(false);
+                    openWhatsApp();
+                  }}
+                  className="w-full mt-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <Phone size={12} />
+                  <span>Connect with WhatsApp Desks</span>
+                </button>
+              </div>
+
+              {/* Currency Selector for Mobile */}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Globe size={13} className="text-gold" /> Currency
+                </span>
+                <div className="flex items-center gap-1">
+                  {activeCurrencies.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setCurrency(c)}
+                      className={cn(
+                        "px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer",
+                        currency === c
+                          ? "bg-slate-900 text-white"
+                          : "text-slate-600 hover:text-slate-900 bg-white border border-slate-200"
+                      )}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Navigation Links */}
+              <div className="space-y-1">
+                <Link
+                  href="/gemstones"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="flex items-center justify-between p-3 rounded-xl text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Diamond size={16} className="text-gold" />
+                    <span>Explore Marketplace</span>
+                  </span>
+                  <ArrowRight size={14} className="text-slate-400" />
+                </Link>
+
+                <Link
+                  href="/how-it-works"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="block p-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  How It Works & Escrow
+                </Link>
+
+                <Link
+                  href="/pricing"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="block p-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Listing Plans & Duration
+                </Link>
+
+                <Link
+                  href="/about"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="block p-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  About Azytion GemTrade
+                </Link>
+
+                <Link
+                  href="/contact"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="block p-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  VIP Concierge & Contact
+                </Link>
+              </div>
+            </div>
+
+            {/* Bottom Action in Drawer */}
+            <div className="pt-4 border-t border-slate-100 space-y-2">
+              <button
+                onClick={() => {
+                  setIsMobileOpen(false);
+                  openWhatsApp({
+                    message: "Hello Azytion GemTrade Desk,\n\nI want to list my certified gemstones in the marketplace. Please guide me on sharing the gemological details, certificates, and photos for onboarding."
+                  });
+                }}
+                className="w-full py-3 rounded-xl text-center text-xs font-bold bg-[#0B192C] text-white hover:bg-gold hover:text-slate-950 flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+              >
+                <Sparkles size={14} className="text-gold" />
+                <span>List a Gemstone (WhatsApp)</span>
               </button>
-              <button onClick={() => setIsMobileOpen(o => !o)} className="p-2 rounded-lg text-brand-text/60 hover:text-gold hover:bg-gold/10 transition-colors" aria-label="Toggle menu">
-                {isMobileOpen ? <X size={22} /> : <Menu size={22} />}
-              </button>
+              <Link
+                href="/sell"
+                onClick={() => setIsMobileOpen(false)}
+                className="block text-center text-[11px] text-slate-500 hover:text-slate-900 py-1"
+              >
+                Or view seller concierge guide & form →
+              </Link>
             </div>
           </div>
         </div>
-
-        {/* ── Mobile menu ── */}
-        {isMobileOpen && (
-          <div className="lg:hidden bg-brand-obsidian border-t border-brand-border shadow-xl animate-slide-up">
-            <div className="container-custom py-4 space-y-0.5">
-              <Link href="/" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors", pathname === "/" ? "text-gold bg-gold/10" : "text-brand-text/80 hover:text-gold hover:bg-gold/8")}>
-                <Home size={16} /> Home
-              </Link>
-
-              {/* Lighting accordion */}
-              <div>
-                <button
-                  onClick={() => setMobileExpanded(e => e === "lighting" ? null : "lighting")}
-                  className={cn("w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors", isLightingActive ? "text-gold bg-gold/10" : "text-brand-text/80 hover:text-gold hover:bg-gold/8")}
-                >
-                  <span className="flex items-center gap-3"><Lightbulb size={16} /> Lighting</span>
-                  <ChevronDown size={14} className={cn("transition-transform", mobileExpanded === "lighting" ? "rotate-180 text-gold" : "")} />
-                </button>
-                {mobileExpanded === "lighting" && (
-                  <div className="ml-4 mt-0.5 space-y-0.5 pb-1">
-                    <Link href="/lighting" className="block px-4 py-2 text-sm text-gold font-semibold hover:bg-gold/10 rounded-xl transition-colors">All Lighting & Electrical →</Link>
-                    {LIGHTING_CATS.map(c => (
-                      <Link key={c.href} href={c.href} className="flex items-center gap-2.5 px-4 py-2 text-sm text-brand-text/70 hover:text-gold hover:bg-gold/8 rounded-xl transition-colors">
-                        <span>{c.icon}</span>{c.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Bathware accordion */}
-              <div>
-                <button
-                  onClick={() => setMobileExpanded(e => e === "bathware" ? null : "bathware")}
-                  className={cn("w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors", isBathwareActive ? "text-gold bg-gold/10" : "text-brand-text/80 hover:text-gold hover:bg-gold/8")}
-                >
-                  <span className="flex items-center gap-3"><Droplets size={16} /> Bathware</span>
-                  <ChevronDown size={14} className={cn("transition-transform", mobileExpanded === "bathware" ? "rotate-180 text-gold" : "")} />
-                </button>
-                {mobileExpanded === "bathware" && (
-                  <div className="ml-4 mt-0.5 space-y-0.5 pb-1">
-                    <Link href="/bathware" className="block px-4 py-2 text-sm text-gold font-semibold hover:bg-gold/10 rounded-xl transition-colors">All Bathware & Plumbing →</Link>
-                    {BATHWARE_CATS.map(c => (
-                      <Link key={c.href} href={c.href} className="flex items-center gap-2.5 px-4 py-2 text-sm text-brand-text/70 hover:text-gold hover:bg-gold/8 rounded-xl transition-colors">
-                        <span>{c.icon}</span>{c.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {[
-                { href: "/projects", label: "Projects",  Icon: Building2 },
-                { href: "/gallery",  label: "Gallery",   Icon: Images },
-                { href: "/about",    label: "About",     Icon: Info },
-                { href: "/contact",  label: "Contact",   Icon: Mail },
-              ].map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors", pathname === href ? "text-gold bg-gold/10" : "text-brand-text/80 hover:text-gold hover:bg-gold/8")}>
-                  <Icon size={16} /> {label}
-                </Link>
-              ))}
-
-              {/* Bottom mobile CTAs */}
-              <div className="pt-3 border-t border-brand-border space-y-2">
-                <div className="flex gap-2">
-                  <Link href="/wishlist" className="flex-1 flex items-center justify-center gap-2 bg-brand-charcoal border border-brand-border text-white text-sm font-semibold py-2.5 rounded-xl hover:border-gold/30 hover:text-gold transition-all">
-                    <Heart size={16} /> Wishlist {wishlistItems.length > 0 && <span className="bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">{wishlistItems.length}</span>}
-                  </Link>
-                  <Link href="/contact" className="flex-1 flex items-center justify-center bg-gold text-brand-dark font-bold text-sm py-2.5 rounded-xl hover:bg-gold-600 transition-all hover:shadow-gold-glow">
-                    Get Quote
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </nav>
+      )}
     </>
   );
 }

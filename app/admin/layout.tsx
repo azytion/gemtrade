@@ -4,7 +4,7 @@ import AdminLayoutClient from "./AdminLayoutClient";
 export const metadata: Metadata = {
   title: {
     default: "Admin Panel",
-    template: "%s | Admin – Ocean Lighting",
+    template: "%s | Admin – Azytion GemTrade",
   },
 };
 

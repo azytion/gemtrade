@@ -1,62 +1,84 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, HelpCircle, ShieldCheck, Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { fetchSettingsCached } from "@/lib/settings-cache";
 
 const faqs = [
-  { question: "What types of lighting products do you carry?", answer: "We carry a comprehensive range including LED panel lights, chandeliers, pendant lights, track lighting, outdoor flood lights, solar garden lights, LED strip lights, industrial high bay lights, and much more. We also stock electrical items like MCB distribution boards and interior solutions." },
-  { question: "Do you offer island-wide delivery?", answer: "Yes, we deliver across Sri Lanka. Delivery charges and timelines vary by location. Please contact us for specific delivery information for your area." },
-  { question: "What warranty do your products come with?", answer: "Warranty periods vary by product and brand, typically ranging from 1 to 5 years. All warranty details are provided at the time of purchase. We handle warranty claims directly with manufacturers on your behalf." },
-  { question: "Can I visit your showroom to see products in person?", answer: "Absolutely! We encourage you to visit our showroom at 591, Chilaw Road, Kattuwa, Negombo. Our team will be happy to demonstrate products and help you choose the right solutions. We're open Monday to Friday 8AM–6PM and Saturday 8AM–4PM." },
-  { question: "Do you provide installation services?", answer: "We can recommend trusted electricians and installation professionals in the Negombo area. For large commercial projects, we can coordinate installation as part of a complete solution package." },
-  { question: "Can I get a bulk discount for large orders?", answer: "Yes, we offer competitive pricing for bulk orders and commercial projects. Please contact us with your requirements and we'll provide a customized quote." },
-  { question: "How do I know which LED light is right for my space?", answer: "Our team of lighting experts can help you choose the right products based on your space size, ceiling height, desired ambiance, and budget. Visit our showroom or contact us via WhatsApp or phone for personalized advice." },
-  { question: "Do you carry smart lighting products?", answer: "Yes, we carry a range of smart LED products including WiFi-enabled LED strips, smart bulbs, and dimmable lighting systems compatible with Alexa and Google Home." },
-  { question: "What payment methods do you accept?", answer: "We accept cash, bank transfers, and major credit/debit cards. For large orders, we can arrange payment plans. Please contact us for details." },
-  { question: "How can I request a product catalog?", answer: "You can request our product catalog by contacting us via WhatsApp, phone, or email. We'll send you our latest catalog with full product details and specifications." },
+  {
+    question: "Are all gemstones on Azytion GemTrade 100% natural and certified?",
+    answer: "Yes. Every single gemstone listed on Azytion GemTrade undergoes thorough gemological verification. Each stone is accompanied by recognized laboratory certificates (such as GIA, GRS, Gübelin, SSEF, or certified National Gem & Jewellery Authority reports) verifying carat weight, color grade, origin, and thermal treatment status.",
+  },
+  {
+    question: "How do you guarantee Ceylon origin?",
+    answer: "Our Ceylon sapphires and fine gems are sourced directly from verified mining syndicates and master cutters in Ratnapura, Elahera, and Pelmadulla. Origin determination is independently verified using spectroscopic analysis and microscopic inclusion profiling by world-class gemological laboratories.",
+  },
+  {
+    question: "How does international shipping and insurance work?",
+    answer: "We offer worldwide insured transit through specialized secure armored carriers including Brinks, Malca-Amit, and FedEx International Priority Secured. Shipments are 100% insured for their full declared appraisal value from dispatch until physical handover and signature verification.",
+  },
+  {
+    question: "Can I inspect a gemstone in person before finalizing purchase?",
+    answer: "Yes. We arrange private viewing appointments at our primary offices at the World Trade Center in Colombo, Sri Lanka, as well as partner private vault facilities in Dubai and Singapore for investment-grade stones upon pre-qualification.",
+  },
+  {
+    question: "What payment methods and escrow options are supported?",
+    answer: "We accept verified international wire transfers (SWIFT/IBAN), accredited bank drafts, and secure multi-sign escrow arrangements for high-value transactions to ensure complete buyer and seller protection.",
+  },
+  {
+    question: "How can I sell my certified gemstones through Azytion GemTrade?",
+    answer: "You can apply via our 'Sell Gemstones' portal. You will submit your lab certification report number, high-resolution photography/360-degree video, and gemological specifications. Our curation board evaluates submissions within 24 to 48 hours.",
+  },
+  {
+    question: "What is your return policy?",
+    answer: "We offer a 7-day inspection period upon receipt of the gemstone. If the gemstone does not match the accompanying certificate specifications or condition report, you may initiate a return for a full refund through our secured logistics network.",
+  },
+  {
+    question: "Do you provide custom jewelry design & setting services?",
+    answer: "Yes. In collaboration with our master goldsmiths and certified jewelers, we craft bespoke platinum, 18k white, and yellow gold mountings tailored precisely to your selected gemstone.",
+  },
 ];
 
 export default function FAQPage() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [whatsapp, setWhatsapp] = useState("94779900657");
 
   useEffect(() => {
     fetchSettingsCached().then((s: any) => { if (s?.whatsapp) setWhatsapp(s.whatsapp); }).catch(() => {});
   }, []);
 
-  const waHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello Ocean Lighting Solutions,\n\nI have a question I couldn't find answered in the FAQ on your website (www.oceanlighting.lk).\n\nCould you please help me? Thank you!")}`;
+  const waHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello Azytion GemTrade,\n\nI have a question regarding certified gemstones on your marketplace.\n\nCould you please assist me? Thank you!")}`;
 
   return (
-    <div className="min-h-screen bg-brand-obsidian">
-      <div className="bg-hero-gradient text-white py-16 relative overflow-hidden border-b border-gold/10">
+    <div className="min-h-screen bg-[#060F1A] text-slate-200">
+      <div className="bg-gradient-to-b from-[#0B192C] to-[#060F1A] text-white py-16 md:py-20 relative overflow-hidden border-b border-slate-800/80">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-gold/8 blur-[100px] rounded-full" />
+          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#D4AF37]/5 blur-[120px] rounded-full" />
         </div>
-        <div className="container-custom relative z-10">
-          <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 rounded-full px-4 py-2 mb-4 text-xs font-bold tracking-widest text-gold uppercase">
-            <HelpCircle size={12} />
-            FAQ
+        <div className="container-custom relative z-10 text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-full px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-[#D4AF37] uppercase">
+            <HelpCircle size={13} />
+            Concierge FAQ
           </div>
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-4 tracking-wide">
+          <h1 className="font-serif text-4xl md:text-5xl font-bold mb-4 tracking-wide text-white">
             Frequently Asked Questions
           </h1>
-          <p className="text-brand-text max-w-xl font-light text-sm leading-relaxed">
-            Find answers to common questions about our products and services.
+          <p className="text-slate-400 font-light text-base leading-relaxed">
+            Essential information on authentication, insured global shipping, lab certifications, and private gem trading.
           </p>
         </div>
       </div>
 
-      <div className="container-custom py-12 max-w-3xl">
-        <div className="space-y-3">
+      <div className="container-custom py-14 max-w-3xl">
+        <div className="space-y-4">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <div
                 key={index}
-                className={`bg-brand-charcoal rounded-2xl border overflow-hidden transition-all duration-300 ${
-                  isOpen ? "border-gold/50 shadow-card-hover" : "border-brand-border hover:border-gold/30"
+                className={`bg-[#0B192C]/70 backdrop-blur-md rounded-2xl border transition-all duration-300 ${
+                  isOpen ? "border-[#D4AF37]/60 shadow-lg" : "border-slate-800/80 hover:border-slate-700"
                 }`}
               >
                 <button
@@ -64,20 +86,22 @@ export default function FAQPage() {
                   className="w-full flex items-center justify-between p-6 text-left"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-semibold text-white pr-4 leading-snug text-sm md:text-base">
+                  <span className="font-medium text-white pr-4 leading-snug text-base md:text-lg">
                     {faq.question}
                   </span>
-                  <div className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center border transition-all duration-300 ${isOpen ? "bg-gold/20 border-gold/40" : "bg-gold/10 border-gold/20"}`}>
+                  <div className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center border transition-all duration-300 ${isOpen ? "bg-[#D4AF37]/20 border-[#D4AF37]/40 text-[#D4AF37]" : "bg-slate-800 border-slate-700 text-slate-400"}`}>
                     {isOpen
-                      ? <ChevronUp size={15} className="text-gold" />
-                      : <ChevronDown size={15} className="text-gold" />
+                      ? <ChevronUp size={16} />
+                      : <ChevronDown size={16} />
                     }
                   </div>
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-6">
-                    <div className="h-px bg-brand-border mb-4" />
-                    <p className="text-brand-text leading-relaxed text-sm font-light">{faq.answer}</p>
+                  <div className="px-6 pb-6 animate-fadeIn">
+                    <div className="h-px bg-slate-800/80 mb-4" />
+                    <p className="text-slate-300 leading-relaxed text-sm md:text-base font-light">
+                      {faq.answer}
+                    </p>
                   </div>
                 )}
               </div>
@@ -85,27 +109,32 @@ export default function FAQPage() {
           })}
         </div>
 
-        <div className="mt-12 bg-brand-charcoal rounded-2xl border border-brand-border p-8 text-center">
-          <h3 className="font-display text-2xl font-bold text-white mb-3 tracking-wide">
-            Still Have Questions?
+        <div className="mt-14 bg-gradient-to-br from-[#0B192C] to-[#060F1A] rounded-2xl border border-slate-800 p-8 md:p-10 text-center shadow-xl">
+          <div className="w-12 h-12 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/30 flex items-center justify-center mx-auto mb-4 text-[#D4AF37]">
+            <ShieldCheck size={24} />
+          </div>
+          <h3 className="font-serif text-2xl font-bold text-white mb-2 tracking-wide">
+            Require Bespoke Assistance?
           </h3>
-          <p className="text-brand-text mb-6 font-light text-sm leading-relaxed">
-            Our team is ready to help. Contact us via WhatsApp, phone, or visit our showroom.
+          <p className="text-slate-400 mb-6 font-light text-sm md:text-base max-w-md mx-auto">
+            Our certified gemologists and private trade specialists are available for one-on-one consultations.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               href="/contact"
-              className="bg-gold hover:bg-gold-600 text-brand-dark font-bold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-gold-glow"
+              className="inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#c49f2e] text-[#060F1A] font-semibold px-6 py-3 rounded-xl transition-all shadow-md hover:shadow-lg"
             >
-              Contact Us
+              <Mail size={16} />
+              Contact Concierge
             </Link>
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-6 py-3 rounded-xl transition-all shadow-md"
             >
-              WhatsApp Us
+              <MessageCircle size={16} />
+              Direct WhatsApp
             </a>
           </div>
         </div>

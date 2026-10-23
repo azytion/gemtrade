@@ -1,268 +1,177 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useCompare } from "@/context/CompareContext";
 import Link from "next/link";
-import { GitCompare, X, ArrowLeft, Check, Minus, MessageCircle } from "lucide-react";
-import { SiteSettings } from "@/lib/types";
-import { fetchSettingsCached } from "@/lib/settings-cache";
+import { GitCompare, X, ArrowLeft, Check, Minus, MessageCircle, Diamond } from "lucide-react";
 import { buildProductWhatsAppMessage } from "@/lib/utils";
-import { getProductImage, handleImageFallback } from "@/lib/image-utils";
-
-const DEFAULT_SETTINGS: SiteSettings = {
-  companyName: "",
-  tagline: "",
-  address: "",
-  email: "",
-  website: "",
-  telephone: "",
-  mobile: "",
-  whatsapp: "",
-  businessHours: { weekdays: "", saturday: "", sunday: "" },
-  socialMedia: { facebook: "", instagram: "", youtube: "" },
-  heroTitle: "",
-  heroSubtitle: "",
-  aboutText: "",
-  metaDescription: "",
-};
 
 export default function ComparePage() {
   const { items, remove, clear } = useCompare();
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
-
-  useEffect(() => {
-    fetchSettingsCached()
-      .then((data: any) => {
-        if (data && !data.error) {
-          setSiteSettings({ ...DEFAULT_SETTINGS, ...data });
-        }
-      })
-      .catch((error) => console.error("Failed to load settings:", error));
-  }, []);
 
   if (items.length < 2) {
     return (
-      <div className="min-h-screen bg-brand-bg">
-        <div className="bg-hero-gradient text-white py-16">
-          <div className="container-custom">
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 mb-4 text-sm">
-              <GitCompare size={14} />
-              Compare Products
-            </div>
-            <h1 className="font-display text-4xl font-bold mb-2">Compare Products</h1>
-            <p className="text-gray-300/80">Side-by-side product comparison</p>
+      <div className="min-h-screen bg-white py-16 sm:py-24 border-b border-slate-200">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
+          <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto border border-slate-200 text-gold shadow-xs">
+            <GitCompare size={32} />
           </div>
-        </div>
-        <div className="container-custom py-24 text-center">
-          <div className="w-24 h-24 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-gold/20">
-            <GitCompare size={40} className="text-brand-primary" />
-          </div>
-          <h2 className="font-display text-2xl font-bold text-white mb-3">
-            Not enough products to compare
-          </h2>
-          <p className="text-brand-text mb-8 max-w-sm mx-auto">
-            Add at least 2 products to the compare list by clicking the compare icon on any product card.
+          <h1 className="font-serif text-3xl font-bold text-slate-900">
+            Compare Precious Gemstones
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+            Select at least 2 gemstones from our marketplace vault to evaluate carats, dimensions, cuts, color grades, and laboratory certificates side-by-side.
           </p>
-          <Link
-            href="/lighting"
-            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-gold-600 text-brand-dark font-bold px-8 py-4 rounded-xl transition-all duration-300 hover:shadow-gold-glow"
-          >
-            <ArrowLeft size={18} />
-            Browse Products
-          </Link>
+          <div>
+            <Link
+              href="/gemstones"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-gold hover:text-slate-950 text-white text-xs font-bold transition-colors shadow-xs"
+            >
+              <Diamond size={14} />
+              <span>Browse Certified Gemstones</span>
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
+  // Collect all unique specifications
   const allSpecKeys = Array.from(
     new Set(items.flatMap((item) => Object.keys(item.specifications || {})))
   );
 
   return (
-    <div className="min-h-screen bg-brand-bg">
-      {/* Header */}
-      <div className="bg-hero-gradient text-white py-16">
-        <div className="container-custom">
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 mb-4 text-sm">
-            <GitCompare size={14} />
-            Compare Products
-          </div>
-          <h1 className="font-display text-4xl font-bold mb-2">Compare Products</h1>
-          <p className="text-gray-300/80">
-            Comparing {items.length} products side by side
-          </p>
-        </div>
-      </div>
-
-      <div className="container-custom py-10">
-        <div className="flex items-center justify-between mb-6">
-          <Link
-            href="/lighting"
-            className="inline-flex items-center gap-2 text-brand-text hover:text-brand-primary text-sm transition-colors"
-          >
-            <ArrowLeft size={16} />
-            Back to Products
-          </Link>
-          <button
-            onClick={clear}
-            className="text-sm text-red-500 hover:text-red-700 font-medium transition-colors"
-          >
-            Clear All
-          </button>
-        </div>
-
-        <div className="bg-brand-charcoal rounded-2xl border border-brand-border overflow-hidden">
-          {/* Product headers */}
-          <div
-            className="grid border-b border-brand-border"
-            style={{ gridTemplateColumns: `200px repeat(${items.length}, 1fr)` }}
-          >
-            <div className="p-5 bg-brand-bg border-r border-brand-border">
-              <span className="text-sm font-semibold text-brand-text uppercase tracking-wider">
-                Products
-              </span>
+    <div className="min-h-screen bg-white py-10 sm:py-16 border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 text-xs text-slate-500 mb-2 font-medium">
+              <Link href="/" className="hover:text-gold transition-colors">Home</Link>
+              <span>/</span>
+              <span className="text-slate-900 font-bold">Gemstone Comparison Matrix</span>
             </div>
-            {items.map((item) => {
-              const whatsappMsg = encodeURIComponent(
-                `Hello! I'm interested in "${item.name}". Could you provide pricing?`
-              );
-              return (
-                <div key={item.id} className="p-5 border-r border-brand-border last:border-r-0">
-                  <div className="relative">
-                    <button
-                      onClick={() => remove(item.id)}
-                      className="absolute -top-2 -right-2 w-6 h-6 bg-red-100 hover:bg-red-500 text-red-500 hover:text-white rounded-full flex items-center justify-center transition-colors z-10"
-                    >
-                      <X size={12} />
-                    </button>
-                    <div className="h-40 rounded-xl overflow-hidden bg-brand-bg mb-4">
-                      <img
-                        src={getProductImage(item.image)}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                        referrerPolicy="no-referrer"
-                        onError={handleImageFallback}
-                      />
-                    </div>
-                    <div className="text-xs text-brand-primary font-semibold uppercase tracking-wider mb-1">
-                      {item.category?.replace(/-/g, " ")}
-                    </div>
-                    <h3 className="font-semibold text-white mb-3 text-sm leading-snug">
-                      {item.name}
-                    </h3>
-                    <p className="text-xs text-brand-text mb-4 line-clamp-2">
-                      {item.shortDescription}
-                    </p>
-                    <div className="flex gap-2">
-                      <Link
-                        href={`/products/${item.slug}`}
-                        className="flex-1 text-center text-xs bg-gold/10 hover:bg-brand-primary text-gold hover:text-brand-dark font-semibold py-2 rounded-lg transition-all"
-                      >
-                        View
-                      </Link>
-                      <a
-                        href={`https://wa.me/${siteSettings.whatsapp}?text=${encodeURIComponent(buildProductWhatsAppMessage(item))}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                          className="w-8 h-8 bg-green-500/10 hover:bg-green-500 rounded-lg flex items-center justify-center transition-colors group/wa"
-                      >
-                        <MessageCircle size={13} className="text-green-600 group-hover/wa:text-white" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <h1 className="font-serif text-3xl font-bold text-slate-900">
+              Side-by-Side Gemological Evaluation
+            </h1>
           </div>
 
-          {/* Features row */}
-          {items.some((i) => i.features && i.features.length > 0) && (
-            <>
-              <div
-                className="grid bg-gold/10 border-b border-brand-border"
-                style={{ gridTemplateColumns: `200px repeat(${items.length}, 1fr)` }}
-              >
-                <div className="px-5 py-3 border-r border-brand-border">
-                  <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
-                    Features
-                  </span>
-                </div>
-                {items.map((item) => (
-                  <div key={item.id} className="px-5 py-3 border-r border-brand-border last:border-r-0" />
-                ))}
+          <div className="flex items-center gap-4">
+            <Link
+              href="/gemstones"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-gold transition-colors"
+            >
+              <ArrowLeft size={14} /> Add More Gems
+            </Link>
+            <button
+              onClick={clear}
+              className="text-xs font-bold text-rose-600 hover:underline"
+            >
+              Clear Matrix
+            </button>
+          </div>
+        </div>
+
+        {/* Matrix Card */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-x-auto">
+          <div style={{ minWidth: "750px" }}>
+            {/* Top Row: Cards */}
+            <div
+              className="grid border-b border-slate-200 bg-slate-50/70"
+              style={{ gridTemplateColumns: `220px repeat(${items.length}, 1fr)` }}
+            >
+              <div className="p-6 border-r border-slate-200 flex items-end">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Selected Lots ({items.length})
+                </span>
               </div>
 
-              {Array.from(new Set(items.flatMap((i) => i.features || []))).map((feat) => (
-                <div
-                  key={feat}
-                  className="grid border-b border-brand-border hover:bg-white/5 transition-colors"
-                  style={{ gridTemplateColumns: `200px repeat(${items.length}, 1fr)` }}
-                >
-                  <div className="px-5 py-3 border-r border-brand-border flex items-start">
-                    <span className="text-sm text-brand-text">{feat}</span>
+              {items.map((gem) => (
+                <div key={gem.id} className="p-6 border-r border-slate-200 last:border-r-0 relative">
+                  <button
+                    onClick={() => remove(gem.id)}
+                    className="absolute top-4 right-4 w-7 h-7 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-colors shadow-xs"
+                    title="Remove from matrix"
+                  >
+                    <X size={13} />
+                  </button>
+
+                  <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-slate-200 mb-4 shadow-xs">
+                    <img
+                      src={gem.image}
+                      alt={gem.name}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  {items.map((item) => (
-                    <div key={item.id} className="px-5 py-3 border-r border-brand-border last:border-r-0 flex items-center justify-center">
-                      {(item.features || []).includes(feat) ? (
-                        <div className="w-6 h-6 bg-gold/10 rounded-full flex items-center justify-center border border-gold/20">
-                          <Check size={13} className="text-brand-primary" />
-                        </div>
-                      ) : (
-                        <Minus size={16} className="text-gray-300" />
-                      )}
+
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gold block mb-1">
+                    {gem.category?.replace(/-/g, " ")}
+                  </span>
+                  <Link href={`/gemstones/${gem.slug}`}>
+                    <h3 className="font-serif text-sm font-bold text-slate-900 hover:text-gold transition-colors line-clamp-2 leading-snug mb-3">
+                      {gem.name}
+                    </h3>
+                  </Link>
+
+                  <div className="flex gap-2">
+                    <Link
+                      href={`/gemstones/${gem.slug}`}
+                      className="flex-1 text-center py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-gold hover:text-slate-950 transition-colors"
+                    >
+                      Dossier
+                    </Link>
+                    <a
+                      href={`https://wa.me/94723344070?text=${encodeURIComponent(buildProductWhatsAppMessage(gem))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 transition-colors"
+                      title="Inquire on WhatsApp (+94 72 3344 070)"
+                    >
+                      <MessageCircle size={14} />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Specifications Comparison Rows */}
+            {allSpecKeys.map((key) => (
+              <div
+                key={key}
+                className="grid border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-xs"
+                style={{ gridTemplateColumns: `220px repeat(${items.length}, 1fr)` }}
+              >
+                <div className="p-4 font-bold text-slate-900 border-r border-slate-200 bg-slate-50/40">
+                  {key}
+                </div>
+                {items.map((gem) => (
+                  <div key={gem.id} className="p-4 text-slate-600 border-r border-slate-200 last:border-r-0">
+                    {gem.specifications?.[key] || <Minus size={13} className="text-slate-300" />}
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            {/* Features Row */}
+            <div
+              className="grid border-b border-slate-100 text-xs"
+              style={{ gridTemplateColumns: `220px repeat(${items.length}, 1fr)` }}
+            >
+              <div className="p-4 font-bold text-slate-900 border-r border-slate-200 bg-slate-50/40">
+                Key Highlights
+              </div>
+              {items.map((gem) => (
+                <div key={gem.id} className="p-4 border-r border-slate-200 last:border-r-0 space-y-1.5">
+                  {gem.features?.map((f, i) => (
+                    <div key={i} className="flex items-start gap-1.5 text-[11px] text-slate-600">
+                      <Check size={12} className="text-emerald-700 shrink-0 mt-0.5" />
+                      <span>{f}</span>
                     </div>
-                  ))}
+                  )) || <Minus size={13} className="text-slate-300" />}
                 </div>
               ))}
-            </>
-          )}
-
-          {/* Specifications rows */}
-          {allSpecKeys.length > 0 && (
-            <>
-              <div
-                className="grid bg-gold/10 border-b border-brand-border"
-                style={{ gridTemplateColumns: `200px repeat(${items.length}, 1fr)` }}
-              >
-                <div className="px-5 py-3 border-r border-brand-border">
-                  <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
-                    Specifications
-                  </span>
-                </div>
-                {items.map((item) => (
-                  <div key={item.id} className="px-5 py-3 border-r border-brand-border last:border-r-0" />
-                ))}
-              </div>
-
-              {allSpecKeys.map((key) => (
-                <div
-                  key={key}
-                  className="grid border-b border-brand-border hover:bg-white/5 transition-colors"
-                  style={{ gridTemplateColumns: `200px repeat(${items.length}, 1fr)` }}
-                >
-                  <div className="px-5 py-3 border-r border-brand-border">
-                    <span className="text-sm font-medium text-white">{key}</span>
-                  </div>
-                  {items.map((item) => {
-                    const val = item.specifications?.[key];
-                    return (
-                      <div
-                        key={item.id}
-                        className="px-5 py-3 border-r border-brand-border last:border-r-0"
-                      >
-                        {val ? (
-                          <span className="text-sm text-brand-text">{val}</span>
-                        ) : (
-                          <Minus size={16} className="text-gray-300" />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

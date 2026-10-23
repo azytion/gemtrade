@@ -46,6 +46,23 @@ function formatProduct(p: any) {
     isNew: !!p.is_new,
     shortDescription: p.short_description || '',
     short_description: p.short_description || '',
+    price: p.price !== null && p.price !== undefined ? parseFloat(p.price) : 0,
+    carat: p.carat !== null && p.carat !== undefined ? (typeof p.carat === 'number' ? p.carat : parseFloat(p.carat)) : null,
+    origin: p.origin || '',
+    cutShape: p.cut_shape || '',
+    cut_shape: p.cut_shape || '',
+    colorGrade: p.color_grade || '',
+    color_grade: p.color_grade || '',
+    treatment: p.treatment || '',
+    certLab: p.cert_lab || '',
+    cert_lab: p.cert_lab || '',
+    dimensions: p.dimensions || '',
+    sellerName: p.seller_name || '',
+    seller_name: p.seller_name || '',
+    sellerPhone: p.seller_phone || '',
+    seller_phone: p.seller_phone || '',
+    sellerWhatsApp: p.seller_whatsapp || '',
+    seller_whatsapp: p.seller_whatsapp || '',
     createdAt: p.created_at,
     updatedAt: p.updated_at,
   };
@@ -125,7 +142,10 @@ export async function POST(request: Request) {
     const {
       name, slug, category, subcategory, model_number, description, short_description,
       images, specifications, features, is_featured, is_new, badge,
-      parent_id, is_variant, variant_attributes, variants
+      parent_id, is_variant, variant_attributes, variants,
+      price, carat, origin, cut_shape, cutShape, color_grade, colorGrade,
+      treatment, cert_lab, certLab, dimensions,
+      seller_name, sellerName, seller_phone, sellerPhone, seller_whatsapp, sellerWhatsApp
     } = body;
 
     const resolvedImages = Array.isArray(images)
@@ -138,9 +158,11 @@ export async function POST(request: Request) {
       INSERT INTO products (
         name, slug, category, subcategory, model_number, description, short_description,
         images, specifications, features, is_featured, is_new, badge,
-        parent_id, is_variant, variant_attributes
+        parent_id, is_variant, variant_attributes,
+        price, carat, origin, cut_shape, color_grade, treatment, cert_lab, dimensions,
+        seller_name, seller_phone, seller_whatsapp
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     const params = [
@@ -160,6 +182,17 @@ export async function POST(request: Request) {
       parent_id || null,
       is_variant ? 1 : 0,
       variant_attributes ? JSON.stringify(variant_attributes) : null,
+      price !== undefined && price !== null && price !== '' ? parseFloat(price) : 0,
+      carat !== undefined && carat !== null && carat !== '' ? parseFloat(carat) : null,
+      origin || null,
+      cut_shape || cutShape || null,
+      color_grade || colorGrade || null,
+      treatment || null,
+      cert_lab || certLab || null,
+      dimensions || null,
+      seller_name || sellerName || null,
+      seller_phone || sellerPhone || null,
+      seller_whatsapp || sellerWhatsApp || null,
     ];
 
     const result: any = await query(sql, params);
@@ -258,9 +291,23 @@ export async function PUT(request: Request) {
     const allowedFields = [
       'name', 'slug', 'category', 'subcategory', 'model_number',
       'description', 'short_description', 'badge', 'is_featured', 'is_new',
-      'parent_id', 'is_variant'
+      'parent_id', 'is_variant',
+      'price', 'carat', 'origin', 'cut_shape', 'color_grade', 'treatment',
+      'cert_lab', 'dimensions', 'seller_name', 'seller_phone', 'seller_whatsapp'
     ];
     const jsonFields = ['images', 'specifications', 'features', 'variant_attributes'];
+
+    // Map camelCase variations if passed from frontend
+    if ('cutShape' in updates && !('cut_shape' in updates)) updates.cut_shape = updates.cutShape;
+    if ('colorGrade' in updates && !('color_grade' in updates)) updates.color_grade = updates.colorGrade;
+    if ('certLab' in updates && !('cert_lab' in updates)) updates.cert_lab = updates.certLab;
+    if ('sellerName' in updates && !('seller_name' in updates)) updates.seller_name = updates.sellerName;
+    if ('sellerPhone' in updates && !('seller_phone' in updates)) updates.seller_phone = updates.sellerPhone;
+    if ('sellerWhatsApp' in updates && !('seller_whatsapp' in updates)) updates.seller_whatsapp = updates.sellerWhatsApp;
+    if ('modelNumber' in updates && !('model_number' in updates)) updates.model_number = updates.modelNumber;
+    if ('shortDescription' in updates && !('short_description' in updates)) updates.short_description = updates.shortDescription;
+    if ('isFeatured' in updates && !('is_featured' in updates)) updates.is_featured = updates.isFeatured ? 1 : 0;
+    if ('isNew' in updates && !('is_new' in updates)) updates.is_new = updates.isNew ? 1 : 0;
 
     for (const key of allowedFields) {
       if (key in updates) {

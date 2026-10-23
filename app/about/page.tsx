@@ -1,207 +1,199 @@
 import { Metadata } from "next";
-import { Shield, Award, Users, Zap, Target, Eye, Heart, Sparkles } from "lucide-react";
+import { Diamond, ShieldCheck, Globe, Award, Sparkles, Scale, Lock, Heart, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Ocean Lighting Solutions | Premium LED & Bathware Negombo",
-  description:
-    "Learn about Ocean Lighting Solutions — Sri Lanka's leading supplier of energy-efficient LED lighting, electrical items, and luxury bathware in Negombo.",
-  keywords: [
-    "About Ocean Lighting Solutions",
-    "lighting company Negombo",
-    "LED lighting supplier Sri Lanka",
-    "bathware importer Negombo",
-    "electrical supplier Negombo Sri Lanka",
-  ],
-  alternates: { canonical: "https://www.oceanlighting.lk/about" },
+  title: "About Azytion GemTrade | Global Gemstone Marketplace",
+  description: "Discover Azytion GemTrade — the premier global exchange connecting certified gemstone dealers and artisanal miners with international collectors and luxury jewelry houses.",
   openGraph: {
-    title: "About Ocean Lighting Solutions | Premium LED & Bathware Negombo",
-    description: "Discover our heritage, mission, and range of premium LED lighting and luxury bathware products in Negombo, Sri Lanka.",
-    url: "https://www.oceanlighting.lk/about",
-    siteName: "Ocean Lighting Solutions",
-    images: [{ url: "https://www.oceanlighting.lk/og-image.jpg", alt: "About Ocean Lighting Solutions Negombo" }],
+    title: "About Azytion GemTrade | Global Gemstone Marketplace",
+    description: "The trusted digital gateway for unheated Ceylon sapphires, Mogok rubies, Muzo emeralds, and certified investment gems.",
   },
 };
 
-const values = [
-  { icon: Shield, title: "Quality First",        description: "Every product we carry meets strict quality standards — from LED fittings to bathroom ceramics." },
-  { icon: Heart, title: "Customer Focus",         description: "Your satisfaction drives us. Our team provides personalised guidance for every project, big or small." },
-  { icon: Zap,   title: "Innovation",             description: "We keep pace with global trends — smart lighting, anti-fog mirrors, water-saving faucets and more." },
-  { icon: Users, title: "Island-Wide Service",    description: "We proudly serve homes, hotels and commercial spaces across Sri Lanka with reliable delivery." },
-];
-
-const stats = [
-  { value: "10+",   label: "Years in Business" },
-  { value: "34+",   label: "Products in Catalogue" },
-  { value: "1000+", label: "Happy Customers" },
-  { value: "19",    label: "Product Categories" },
+const VALUES = [
+  {
+    icon: ShieldCheck,
+    title: "Zero-Compromise Authenticity",
+    description: "Every stone listed on our exchange is vetted with dual spectrometry and verified reports from GIA, Gübelin, GRS, or SSEF.",
+  },
+  {
+    icon: Lock,
+    title: "Institutional Escrow Security",
+    description: "We protect both parties through independent Swiss and Sri Lankan escrow protocols with a 48-hour physical inspection window.",
+  },
+  {
+    icon: Globe,
+    title: "Direct Mine-to-Connoisseur Access",
+    description: "Empowering miners in Ratnapura, Mogok, and Muzo to reach international private clients without multi-tier broker markups.",
+  },
+  {
+    icon: Award,
+    title: "Preserving Lapidary Heritage",
+    description: "Championing generational master gem cutters and preserving ancestral facet cutting traditions alongside precision European standards.",
+  },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-brand-obsidian">
-      {/* Hero */}
-      <div className="bg-hero-gradient text-white py-20 relative overflow-hidden border-b border-gold/10">
-        <div className="absolute inset-0 pointer-events-none opacity-20">
-          <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-gold blur-3xl rounded-full" />
+    <div className="bg-[#FAFAF7] min-h-screen py-10 sm:py-16 border-b border-[#E9E3D5]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs text-[#7A7D87] mb-8 font-medium">
+          <Link href="/" className="hover:text-gold transition-colors">Home</Link>
+          <span>/</span>
+          <span className="text-[#151518] font-bold">About Azytion GemTrade</span>
         </div>
-        <div className="container-custom relative z-10">
-          <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 rounded-full px-4 py-2 mb-4 text-xs font-bold tracking-widest text-gold uppercase">
-            <Sparkles size={12} /> Our Story
+
+        {/* Hero Header */}
+        <div className="relative rounded-3xl bg-gradient-to-br from-[#151518] via-[#1E1F24] to-[#2B2822] text-white p-8 sm:p-14 lg:p-16 overflow-hidden shadow-2xl border border-[#3E382A] mb-16">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-gold/20 via-transparent to-transparent rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 max-w-3xl space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/20 text-[#E3D0B0] text-[10px] font-bold uppercase tracking-wider border border-gold/30">
+              <Sparkles size={11} className="text-gold" />
+              <span>The Global Gemstone Trade Reimagined</span>
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
+              A Trusted Digital Gateway for the World&apos;s Rarest Earth Treasures
+            </h1>
+
+            <p className="text-sm sm:text-base text-white/80 leading-relaxed font-normal">
+              Azytion GemTrade was founded to eliminate opacity in the international colored gemstone trade. By uniting primary source dealers, artisanal miners, and master cutters with global jewelry houses through verified laboratory science and insured escrow logistics, we provide unprecedented transparency to high-value gem acquisitions.
+            </p>
           </div>
-          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-wide max-w-2xl leading-tight">
-            Lighting &amp; Bathware Excellence Since Day One
-          </h1>
-          <p className="text-brand-text max-w-2xl text-base font-light leading-relaxed">
-            Ocean Lighting Solutions is Sri Lanka&apos;s trusted destination for premium LED lighting, electrical items, and quality bathware — all from our showroom in Negombo.
+        </div>
+
+        {/* ── Mission & Vision Grid ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-16">
+          <div className="space-y-4">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#8A681F] bg-white px-3 py-1 rounded-full border border-[#E9E3D5]">
+              Our Founding Vision
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151518]">
+              Restoring Integrity, Provenance & Direct Trade to Colored Gemstones
+            </h2>
+            <p className="text-xs sm:text-sm text-[#555866] leading-relaxed">
+              For centuries, the colored gemstone trade has been fragmented across secluded riverbanks in Ratnapura, deep jungle shafts in Mogok, and private salon networks in Geneva and London. Buyers faced layers of intermediary markups, undisclosed heat treatments, and fraudulent laboratory reports.
+            </p>
+            <p className="text-xs sm:text-sm text-[#555866] leading-relaxed">
+              Azytion GemTrade establishes an authenticated digital salon where every lot is accompanied by legitimate gemological reports, micro-inspection videos, and guaranteed escrow protection.
+            </p>
+
+            <div className="pt-2">
+              <Link
+                href="/gemstones"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold text-[#151518] text-xs font-bold hover:bg-[#A8832D] hover:text-white transition-colors shadow-sm"
+              >
+                <span>Explore Certified Marketplace</span>
+                <ArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative rounded-3xl overflow-hidden bg-white border border-[#E9E3D5] p-3 shadow-md">
+            <div className="relative h-80 sm:h-96 rounded-2xl overflow-hidden bg-[#FAF8F4]">
+              <img
+                src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=85"
+                alt="Ceylon Sapphire Inspection"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 text-white">
+                <span className="text-[10px] font-mono text-gold uppercase tracking-wider block">
+                  Gemological Salon
+                </span>
+                <p className="font-serif text-base font-bold text-white mt-0.5">
+                  Inspection of Unheated Royal Blue Ceylon Corundum
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── 4 Core Pillars ── */}
+        <div className="mb-16">
+          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#8A681F] bg-white px-3 py-1 rounded-full border border-[#E9E3D5]">
+              Guiding Principles
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151518]">
+              The Four Pillars of Azytion GemTrade
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {VALUES.map((val, idx) => {
+              const Icon = val.icon;
+              return (
+                <div key={idx} className="p-6 rounded-2xl bg-white border border-[#E9E3D5] shadow-xs space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] border border-[#E3D0B0] flex items-center justify-center text-gold">
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="font-serif text-base font-bold text-[#151518]">
+                    {val.title}
+                  </h3>
+                  <p className="text-xs text-[#666974] leading-relaxed">
+                    {val.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Global Trade Hubs ── */}
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E9E3D5] shadow-sm mb-16">
+          <h2 className="font-serif text-2xl font-bold text-[#151518] mb-2 text-center">
+            Global Trade Desks & Custody Vaults
+          </h2>
+          <p className="text-xs text-[#666974] text-center max-w-lg mx-auto mb-8">
+            Operating across premier global gemstone exchanges and secure freeport jurisdictions.
           </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-[#525560]">
+            <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#E9E3D5] space-y-1.5">
+              <span className="text-xs font-bold text-[#0F2C59] block">Colombo, Sri Lanka</span>
+              <h4 className="font-serif text-base font-bold text-[#151518]">Global Trading Headquarters</h4>
+              <p className="text-[11px] text-[#666974]">World Trade Center, Echelon Square, Colombo 01</p>
+              <p className="text-[10px] text-gold font-semibold pt-1">Direct Ceylon Sourcing & Export Authority</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#E9E3D5] space-y-1.5">
+              <span className="text-xs font-bold text-[#0F2C59] block">Geneva, Switzerland</span>
+              <h4 className="font-serif text-base font-bold text-[#151518]">European Advisory & Freeport</h4>
+              <p className="text-[11px] text-[#666974]">Geneva Freeport Vault Facilities & Swiss Lab Relations</p>
+              <p className="text-[10px] text-gold font-semibold pt-1">Gübelin & SSEF Inspection Appointments</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#E9E3D5] space-y-1.5">
+              <span className="text-xs font-bold text-[#0F2C59] block">Bangkok, Thailand</span>
+              <h4 className="font-serif text-base font-bold text-[#151518]">Asian Lapidary & Exchange Hub</h4>
+              <p className="text-[11px] text-[#666974]">Jewelry Trade Center (JTC), Silom Road, Bangkok</p>
+              <p className="text-[10px] text-gold font-semibold pt-1">Mogok Corundum & Lotus Gemology Desk</p>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="p-8 sm:p-10 rounded-3xl bg-[#FAF8F4] border border-[#E9E3D5] flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 className="font-serif text-xl font-bold text-[#151518]">
+              Ready to Showcase Your Fine Gemstone Inventory?
+            </h3>
+            <p className="text-xs text-[#666974] mt-1">
+              Join our limited-time launch campaign with 100% free listing and global concierge publishing.
+            </p>
+          </div>
+          <Link
+            href="/sell"
+            className="shrink-0 px-6 py-3 rounded-xl bg-gold text-[#151518] text-xs font-bold hover:bg-[#A8832D] hover:text-white transition-colors shadow-sm"
+          >
+            List a Gemstone for Free
+          </Link>
         </div>
       </div>
-
-      {/* Story */}
-      <section className="section-padding bg-brand-charcoal">
-        <div className="container-custom">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-gold/10 text-gold text-xs font-bold tracking-widest uppercase px-4 py-2 rounded-full mb-4 border border-gold/20">
-                <Sparkles size={12} /> Our Heritage
-              </div>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-6 tracking-wide">
-                A Passion for Quality Spaces
-              </h2>
-              <div className="w-16 h-px bg-gold mb-6" />
-              <div className="space-y-5 text-brand-text leading-relaxed font-light text-sm md:text-base">
-                <p>
-                  Ocean Lighting Solutions was founded with a clear mission — to bring quality LED lighting, electrical products, and bathware to Sri Lanka at accessible prices. Based in Negombo, we have grown into a trusted destination for homeowners, interior designers, architects, and commercial clients.
-                </p>
-                <p>
-                  We import directly from reliable international manufacturers and local distributors, ensuring every product is genuine, high-performing, and backed by warranty support. Our showroom at 591, Chilaw Road, Kattuwa, Negombo showcases our full range across 19 product categories.
-                </p>
-                <p>
-                  Whether you are fitting out a new home, renovating a hotel, or upgrading a commercial space — our experienced team will help you choose the right products at the right price.
-                </p>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden border border-brand-border">
-                <img
-                  src="/images/our-heritage.jpg"
-                  alt="Ocean Lighting Solutions Showroom"
-                  className="w-full h-[450px] object-cover"
-                />
-              </div>
-              <div className="absolute -bottom-6 -left-6 bg-brand-obsidian rounded-2xl border border-brand-border p-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gold-gradient rounded-xl flex items-center justify-center">
-                    <Award size={22} className="text-white" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-white text-xl">10+ Years</div>
-                    <div className="text-xs text-brand-text">Serving Sri Lanka</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mission & Vision */}
-      <section className="section-padding bg-brand-obsidian">
-        <div className="container-custom">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-gold/10 text-gold text-xs font-bold tracking-widest uppercase px-4 py-2 rounded-full mb-4 border border-gold/20">
-              <Sparkles size={12} /> Our Purpose
-            </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-3 tracking-wide">
-              Mission &amp; Vision
-            </h2>
-            <div className="w-16 h-px bg-gold mx-auto" />
-          </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {[
-              {
-                icon: Target,
-                title: "Our Mission",
-                text: "To provide Sri Lanka with reliable, energy-efficient LED lighting, quality electrical items, and premium bathware solutions. We are committed to delivering great value, strong product performance, and genuine customer support for every project.",
-              },
-              {
-                icon: Eye,
-                title: "Our Vision",
-                text: "To be Sri Lanka's most trusted supplier of LED lighting and bathware — recognised for consistent product quality, fair pricing, and outstanding service from our showroom in Negombo to customers across the island.",
-              },
-            ].map((item) => (
-              <div key={item.title} className="bg-brand-charcoal rounded-2xl p-8 border border-brand-border hover:border-gold/30 hover:shadow-card-hover transition-all duration-300 group">
-                <div className="w-12 h-12 bg-gold-gradient rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <item.icon size={22} className="text-white" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-white mb-4 tracking-wide">{item.title}</h3>
-                <p className="text-brand-text leading-relaxed font-light text-sm">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="section-padding bg-brand-charcoal">
-        <div className="container-custom">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 bg-gold/10 text-gold text-xs font-bold tracking-widest uppercase px-4 py-2 rounded-full mb-4 border border-gold/20">
-              <Sparkles size={12} /> Core Pillars
-            </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-3 tracking-wide">
-              What Drives Our Team
-            </h2>
-            <div className="w-16 h-px bg-gold mx-auto" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((value) => (
-              <div key={value.title} className="text-center p-6 bg-brand-obsidian rounded-2xl border border-brand-border hover:border-gold/30 hover:shadow-card transition-all duration-300 group">
-                <div className="w-14 h-14 bg-gold-gradient rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <value.icon size={24} className="text-white" />
-                </div>
-                <h3 className="font-semibold text-white mb-2">{value.title}</h3>
-                <p className="text-xs text-brand-text font-light leading-relaxed">{value.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="py-16 bg-gold-gradient border-y border-gold/10">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <div className="font-display text-4xl md:text-5xl font-bold mb-2 text-brand-dark">{stat.value}</div>
-                <div className="text-brand-dark/75 font-semibold text-xs tracking-wider uppercase">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="section-padding bg-brand-obsidian border-t border-brand-border">
-        <div className="container-custom text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4 tracking-wide">
-            Visit Our Negombo Showroom
-          </h2>
-          <p className="text-brand-text max-w-xl mx-auto mb-8 font-light leading-relaxed text-sm">
-            See our complete range of LED lighting, bathware, and electrical items in person. Our team is ready to help.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/contact" className="bg-gold hover:bg-gold-600 text-brand-dark font-bold px-8 py-4 rounded-xl transition-all duration-300 hover:shadow-gold-glow">
-              Get in Touch
-            </Link>
-            <Link href="/lighting" className="border-2 border-gold/50 text-gold hover:bg-gold hover:text-brand-dark font-bold px-8 py-4 rounded-xl transition-all duration-300">
-              Browse Catalogue
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

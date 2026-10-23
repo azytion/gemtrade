@@ -10,6 +10,9 @@ import ProductMarquee from "@/components/home/ProductMarquee"
 import NewArrivals from "@/components/home/NewArrivals"
 import { JsonLd, generateOrganizationSchema, generateLocalBusinessSchema } from "@/components/seo/JsonLd"
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default function HomePage() {
   const organizationSchema = generateOrganizationSchema()
   const localBusinessSchema = generateLocalBusinessSchema()

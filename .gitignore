@@ -3,9 +3,11 @@ node_modules/
 /.pnp
 .pnp.js
 
-# Next.js build output — built on server via /build-on-server endpoint
+# Next.js build output
 /.next/
 /out/
+
+# Deployment artifacts
 *.zip
 create-deploy-zip.js
 package-for-deployment.ps1
@@ -30,6 +32,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 startup.log
+stderr.log
 *.log
 
 # OS files
@@ -39,8 +42,13 @@ Thumbs.db
 # Editor directories
 .vscode/
 .idea/
+.kiro/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Migration docs (internal)
+Continue Website Migration to MySQL.md
+Migrate Website to MySQL Backend.md

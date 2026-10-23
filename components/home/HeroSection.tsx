@@ -1,391 +1,310 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Phone, Sparkles, ChevronDown } from "lucide-react";
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { useRouter } from "next/navigation";
+import {
+  Diamond, ShieldCheck, Sparkles, ArrowRight,
+  Search, Lock, Globe, MessageCircle, ChevronRight, MapPin, Layers, Flame,
+} from "lucide-react";
+import { useWhatsApp } from "@/context/WhatsAppContext";
 
-import { fetchSettingsCached } from "@/lib/settings-cache";
+export default function HeroSection() {
+  const router = useRouter();
+  const { openWhatsApp } = useWhatsApp();
 
-const defaultSiteSettings = {
-  telephone: "",
-};
+  // Quick filter states
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedOrigin, setSelectedOrigin] = useState("all");
+  const [selectedShape, setSelectedShape] = useState("all");
+  const [unheatedOnly, setUnheatedOnly] = useState(false);
 
-const slides = [
-  {
-    badge: "LED Lighting",
-    title: "Illuminate Your",
-    highlight: "Space",
-    titleEnd: " with Style",
-    subtitle: "From crystal chandeliers to architectural downlights — premium LED lighting engineered for elegance.",
-    // ── Replace with your own image: place file at public/hero/slide-1.jpg ──
-    image: "/hero/slide-1.jpg",
-    cta: { text: "Explore Lighting", href: "/lighting" },
-    accent: "#D4AF37",
-    tag: "10+ Years in Sri Lanka",
-  },
-  {
-    badge: "Premium Bathware",
-    title: "Redefine Your",
-    highlight: "Bathroom",
-    titleEnd: " Experience",
-    subtitle: "Thermostatic rain showers, smart toilets, waterfall faucets — luxury bathware for discerning homes.",
-    // ── Replace with your own image: place file at public/hero/slide-2.jpg ──
-    image: "/hero/slide-2.jpg",
-    cta: { text: "Explore Bathware", href: "/bathware" },
-    accent: "#D4AF37",
-    tag: "9 Product Categories",
-  },
-];
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (selectedCategory !== "all") params.set("category", selectedCategory);
+    if (selectedOrigin !== "all") params.set("origin", selectedOrigin);
+    if (selectedShape !== "all") params.set("shape", selectedShape);
+    if (unheatedOnly) params.set("unheated", "true");
+    router.push(`/gemstones?${params.toString()}`);
+  };
 
-// 3D tilt card component
-function TiltCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 300, damping: 30 });
-
-  const handleMouse = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  const handleQuickTagClick = (category: string, origin?: string, unheated?: boolean) => {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (origin) params.set("origin", origin);
+    if (unheated) params.set("unheated", "true");
+    router.push(`/gemstones?${params.toString()}`);
   };
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouse}
-      onMouseLeave={() => { x.set(0); y.set(0); }}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export default function HeroSection() {
-  const [current, setCurrent] = useState(0);
-  const [prev, setPrev]       = useState<number | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [siteSettings, setSiteSettings] = useState<any>(defaultSiteSettings);
-  const [isLoading, setIsLoading] = useState(true);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    fetchSettingsCached()
-      .then((data) => setSiteSettings(data))
-      .catch((err) => console.error("Failed to fetch settings:", err))
-      .finally(() => setIsLoading(false));
-  }, []);
-
-  // Parallax scroll
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const bgY    = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
-  const textY  = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
-  // Mouse parallax on background
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    const x = (e.clientX / window.innerWidth  - 0.5) * 20;
-    const y = (e.clientY / window.innerHeight - 0.5) * 12;
-    setMousePos({ x, y });
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
-
-  // Auto-advance
-  useEffect(() => {
-    const t = setInterval(() => {
-      setPrev(current);
-      setCurrent(c => (c + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(t);
-  }, [current]);
-
-  const goTo = (idx: number) => { setPrev(current); setCurrent(idx); };
-
-  const slide = slides[current];
-
-  return (
-    <section ref={sectionRef} className="relative min-h-screen flex flex-col overflow-hidden bg-brand-obsidian">
-      {/* ── Parallax background image ── */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={current}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="absolute inset-0"
-            style={{ y: bgY, x: mousePos.x, translateY: mousePos.y }}
-          >
-            <img
-              src={slide.image}
-              alt={slide.badge}
-              className="w-full h-full object-cover scale-110"
-            />
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Multi-layer overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-obsidian via-brand-obsidian/80 to-brand-obsidian/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-obsidian via-transparent to-brand-obsidian/40" />
-
-        {/* Gold light leak from top-right */}
-        <motion.div
-          className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 65%)" }}
-          animate={{ scale: [1, 1.1, 1], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+    <section className="relative w-full bg-slate-950 text-white overflow-hidden">
+      {/* ── Full Width Background Image & Balanced Scrim Overlays ── */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src="/images/hero-bg.jpg"
+          alt="Azytion GemTrade - Global Gemstone Marketplace"
+          className="w-full h-full object-cover object-center transform scale-102 transition-transform duration-1000 opacity-90"
         />
-
-        {/* Animated grid */}
-        <div className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(212,175,55,0.4) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(212,175,55,0.4) 1px, transparent 1px)`,
-            backgroundSize: "80px 80px",
-          }}
-        />
-
-        {/* Diagonal light beams */}
-        <div className="absolute top-0 left-[20%] w-px h-full bg-gradient-to-b from-gold/20 via-transparent to-transparent -rotate-12 origin-top" />
-        <div className="absolute top-0 left-[60%] w-px h-full bg-gradient-to-b from-gold/10 via-transparent to-transparent rotate-6 origin-top" />
+        {/* Balanced scrim overlay allowing rich gem facets to shine through */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-950/72 to-[#0B192C]/82" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-slate-950/60" />
+        
+        {/* Ambient gold & sapphire jewel refractions */}
+        <div className="absolute -top-32 right-1/4 w-[520px] h-[520px] bg-[#C59E3F]/20 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute bottom-10 left-10 w-[420px] h-[420px] bg-[#0055FE]/15 rounded-full blur-[130px] pointer-events-none" />
       </div>
 
-      {/* ── Floating particles ── */}
-      {[...Array(6)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-gold/40 rounded-full pointer-events-none z-10"
-          style={{ left: `${15 + i * 15}%`, top: `${20 + (i % 3) * 25}%` }}
-          animate={{ y: [-20, 20, -20], opacity: [0.2, 0.8, 0.2] }}
-          transition={{ duration: 3 + i, repeat: Infinity, delay: i * 0.5, ease: "easeInOut" }}
-        />
-      ))}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-14 sm:pb-20 flex flex-col justify-between">
+        {/* ── Top Announcement Banner ── */}
+        <div className="flex items-center justify-center mb-6 sm:mb-8">
+          <Link
+            href="/sell"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-xs text-white transition-all shadow-lg group hover:border-gold/50"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-gold font-bold">Limited Launch Program:</span>
+            <span className="text-slate-200">100% Free Listing & 0% Marketplace Fee for Sellers</span>
+            <ChevronRight size={13} className="text-gold group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
 
-      {/* ── Main content ── */}
-      <motion.div
-        className="relative z-10 flex-1 flex items-center"
-        style={{ y: textY, opacity }}
-      >
-        <div className="container-custom py-28 md:py-36 w-full">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
+        {/* ── Center Content: Dedicated Entirely to Azytion GemTrade Marketplace ── */}
+        <div className="max-w-4xl mx-auto text-center space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] shadow-sm">
+            <Sparkles size={12} className="text-gold" />
+            <span>Global Gemstone Marketplace & Verified Exchange</span>
+          </div>
 
-            {/* Left text */}
-            <div className="lg:col-span-7">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -20, filter: "blur(4px)" }}
-                  transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
-                >
-                  {/* Badge */}
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="inline-flex items-center gap-2 bg-gold/10 backdrop-blur-md border border-gold/30 rounded-full px-4 py-1.5 mb-8"
+          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12]">
+            The World&apos;s Premier Digital Exchange for{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-[#F0D590] to-gold">
+              Certified Gemstones
+            </span>
+          </h1>
+
+          <p className="text-xs sm:text-sm lg:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
+            Azytion GemTrade connects primary artisanal miners, licensed dealers, and master lapidaries directly with high jewelry houses and discerning collectors worldwide. Authenticated by GIA, Gübelin, GRS & SSEF with complete escrow protection.
+          </p>
+
+          {/* Action CTAs with Sharp Visual Hierarchy */}
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
+            {/* Primary Action Button: Dominant Gold Gradient with subtle glow */}
+            <Link
+              href="/gemstones"
+              className="px-6 sm:px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-[#D4AF37] via-[#C59E3F] to-[#B0892A] text-slate-950 hover:text-white transition-all duration-300 flex items-center gap-2 shadow-xl shadow-gold/25 hover:shadow-gold/40 hover:-translate-y-0.5 cursor-pointer ring-1 ring-gold/40"
+            >
+              <Diamond size={16} />
+              <span>Explore Marketplace Vault</span>
+              <ArrowRight size={15} />
+            </Link>
+
+            {/* Secondary Action Button: Frosted Glass with Gold Border */}
+            <Link
+              href="/sell"
+              className="px-6 sm:px-7 py-3.5 rounded-xl font-semibold text-xs sm:text-sm bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 hover:border-gold/60 text-white transition-all duration-200 flex items-center gap-2 shadow-sm hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Sparkles size={15} className="text-gold" />
+              <span>List Your Gemstones (Free)</span>
+            </Link>
+
+            {/* Tertiary Action Button: Emerald Concierge Styling */}
+            <button
+              onClick={() => openWhatsApp({
+                message: "Hello Azytion GemTrade Broker Desk,\n\nI am interested in exploring certified gemstone acquisitions and trading procedures. Please connect me with a trade advisor."
+              })}
+              className="px-5 py-3.5 rounded-xl font-semibold text-xs sm:text-sm bg-emerald-600/90 hover:bg-emerald-600 text-white transition-all duration-200 flex items-center gap-2 border border-emerald-500/40 cursor-pointer shadow-md hover:-translate-y-0.5"
+              title="Select VIP Broker Line (+94 72 3344 070 / +94 75 533 1445)"
+            >
+              <MessageCircle size={15} className="text-white" />
+              <span className="hidden sm:inline">WhatsApp Broker Desks</span>
+              <span className="sm:hidden">WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ── Elevated Product Filter Console ── */}
+        <div className="mt-10 sm:mt-12 max-w-5xl mx-auto w-full">
+          <div className="p-4 sm:p-5 rounded-3xl bg-white/95 backdrop-blur-xl border border-white/60 shadow-2xl text-slate-900">
+            <form onSubmit={handleQuickSearch}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {/* Field 1: Gem Variety */}
+                <div className="bg-slate-50 hover:bg-slate-100/80 p-2.5 rounded-2xl border border-slate-200/80 transition-colors">
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <Diamond size={12} className="text-gold" />
+                    <span>Gem Variety</span>
+                  </label>
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer"
                   >
-                    <Sparkles size={12} className="text-gold" />
-                    <span className="text-[11px] font-bold tracking-[0.25em] text-gold uppercase">{slide.badge}</span>
-                    <span className="w-px h-3 bg-gold/30" />
-                    <span className="text-[11px] text-brand-text/60">{slide.tag}</span>
-                  </motion.div>
+                    <option value="all">All Precious Varieties</option>
+                    <option value="sapphires">Ceylon & Kashmir Sapphires</option>
+                    <option value="rubies">Burmese & Mozambique Rubies</option>
+                    <option value="emeralds">Colombian & Zambian Emeralds</option>
+                    <option value="spinels">Mahenge & Mogok Spinels</option>
+                    <option value="alexandrites">Chrysoberyl & Alexandrite</option>
+                    <option value="tourmalines">Paraíba & Fine Tourmaline</option>
+                  </select>
+                </div>
 
-                  {/* Headline */}
-                  <motion.h1
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="font-display text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold leading-[1.0] mb-6 tracking-tight"
+                {/* Field 2: Mining Origin */}
+                <div className="bg-slate-50 hover:bg-slate-100/80 p-2.5 rounded-2xl border border-slate-200/80 transition-colors">
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <MapPin size={12} className="text-gold" />
+                    <span>Mining Origin</span>
+                  </label>
+                  <select
+                    value={selectedOrigin}
+                    onChange={(e) => setSelectedOrigin(e.target.value)}
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer"
                   >
-                    <span className="text-white">{slide.title} </span>
-                    <span className="relative">
-                      {/* 3D layered text effect */}
-                      <span className="absolute inset-0 text-transparent"
-                        style={{ WebkitTextStroke: "1px rgba(212,175,55,0.3)", transform: "translate(3px, 3px)" }}>
-                        {slide.highlight}
-                      </span>
-                      <span className="relative text-transparent bg-clip-text"
-                        style={{ backgroundImage: "linear-gradient(135deg, #B08D27, #D4AF37, #EADDC9, #D4AF37)" }}>
-                        {slide.highlight}
-                      </span>
-                      {/* Underline glow */}
-                      <motion.span
-                        className="absolute -bottom-2 left-0 h-[3px] bg-gradient-to-r from-gold via-gold-light to-transparent rounded-full"
-                        initial={{ width: 0 }}
-                        animate={{ width: "100%" }}
-                        transition={{ delay: 0.6, duration: 0.6 }}
-                      />
+                    <option value="all">All Certified Origins</option>
+                    <option value="Sri Lanka">Sri Lanka (Ceylon / Ratnapura)</option>
+                    <option value="Myanmar">Myanmar (Burma / Mogok)</option>
+                    <option value="Colombia">Colombia (Muzo / Chivor)</option>
+                    <option value="Madagascar">Madagascar (Ilakaka)</option>
+                    <option value="Mozambique">Mozambique (Montepuez)</option>
+                    <option value="Tanzania">Tanzania (Mahenge)</option>
+                  </select>
+                </div>
+
+                {/* Field 3: Cut & Shape */}
+                <div className="bg-slate-50 hover:bg-slate-100/80 p-2.5 rounded-2xl border border-slate-200/80 transition-colors">
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <Layers size={12} className="text-gold" />
+                    <span>Cut & Shape</span>
+                  </label>
+                  <select
+                    value={selectedShape}
+                    onChange={(e) => setSelectedShape(e.target.value)}
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer"
+                  >
+                    <option value="all">All Master Cuts</option>
+                    <option value="Cushion">Cushion Brilliant</option>
+                    <option value="Oval">Oval Mixed Cut</option>
+                    <option value="Emerald Cut">Emerald Step Cut</option>
+                    <option value="Round">Round Brilliant</option>
+                    <option value="Pear">Pear Shape</option>
+                  </select>
+                </div>
+
+                {/* Search Action Column */}
+                <div className="flex flex-col justify-between gap-1.5">
+                  <label className="flex items-center gap-2 cursor-pointer px-2 py-1 bg-slate-50 rounded-xl border border-slate-200/80 hover:bg-slate-100 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={unheatedOnly}
+                      onChange={(e) => setUnheatedOnly(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded text-gold focus:ring-gold accent-[#C59E3F] cursor-pointer"
+                    />
+                    <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
+                      <Flame size={12} className="text-emerald-600" />
+                      <span>Unheated / Untreated</span>
                     </span>
-                    <span className="text-white">{slide.titleEnd}</span>
-                  </motion.h1>
+                  </label>
 
-                  {/* Subtitle */}
-                  <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="text-brand-text/80 text-lg md:text-xl font-light leading-relaxed mb-10 max-w-2xl"
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-gold hover:text-slate-950 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer hover:shadow-gold/20"
                   >
-                    {slide.subtitle}
-                  </motion.p>
+                    <Search size={14} />
+                    <span>Search Vault</span>
+                  </button>
+                </div>
+              </div>
+            </form>
 
-                  {/* CTAs */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="flex flex-wrap gap-4 mb-12"
-                  >
-                    <Link href={slide.cta.href}
-                      className="group relative flex items-center gap-2.5 overflow-hidden bg-gold hover:bg-gold-500 text-brand-dark font-bold px-8 py-4 rounded-2xl transition-all duration-300 hover:shadow-gold-glow-lg hover:-translate-y-0.5"
-                    >
-                      {/* Shimmer effect */}
-                      <motion.span
-                        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12"
-                        initial={{ x: "-100%" }}
-                        whileHover={{ x: "200%" }}
-                        transition={{ duration: 0.5 }}
-                      />
-                      <span className="relative">{slide.cta.text}</span>
-                      <ArrowRight size={18} className="relative group-hover:translate-x-1.5 transition-transform" />
-                    </Link>
-
-                    <a href={`tel:${siteSettings.telephone?.replace(/\s/g, "") || ""}`}
-                      className="flex items-center gap-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/15 hover:border-gold/30 text-white font-semibold px-8 py-4 rounded-2xl transition-all duration-300"
-                    >
-                      <Phone size={17} className="text-gold" />
-                      <span className="text-sm">{siteSettings.telephone}</span>
-                    </a>
-                  </motion.div>
-
-                  {/* Trust strip */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                    className="flex flex-wrap items-center gap-6"
-                  >
-                    {[
-                      { v: "19", l: "Categories" },
-                      { v: "34+", l: "Products" },
-                      { v: "10+", l: "Years" },
-                    ].map(({ v, l }) => (
-                      <div key={l} className="flex items-center gap-2">
-                        <span className="font-display text-2xl font-bold text-gold">{v}</span>
-                        <span className="text-xs text-brand-text/60 uppercase tracking-wider">{l}</span>
-                        <span className="w-px h-4 bg-brand-border ml-2 last:hidden" />
-                      </div>
-                    ))}
-                  </motion.div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Right 3D card */}
-            <div className="lg:col-span-5 hidden lg:block">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current}
-                  initial={{ opacity: 0, scale: 0.9, rotateY: -15 }}
-                  animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, rotateY: 15 }}
-                  transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  style={{ perspective: 1000 }}
-                >
-                  <TiltCard className="cursor-pointer">
-                    <div className="relative rounded-3xl overflow-hidden border border-gold/20 shadow-2xl"
-                      style={{ transform: "translateZ(0)", boxShadow: "0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,175,55,0.1)" }}>
-                      <img
-                        src={slide.image}
-                        alt={slide.badge}
-                        className="w-full h-[420px] object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-brand-obsidian/80 via-transparent to-transparent" />
-
-                      {/* Floating info card */}
-                      <motion.div
-                        className="absolute bottom-5 left-5 right-5 bg-black/40 backdrop-blur-xl border border-gold/20 rounded-2xl p-4"
-                        style={{ transform: "translateZ(30px)" }}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="text-xs text-gold font-bold uppercase tracking-wider mb-0.5">{slide.badge}</div>
-                            <div className="text-white text-sm font-semibold">{slide.cta.text}</div>
-                          </div>
-                          <Link href={slide.cta.href}
-                            className="w-9 h-9 bg-gold hover:bg-gold-500 rounded-xl flex items-center justify-center transition-colors"
-                          >
-                            <ArrowRight size={16} className="text-brand-dark" />
-                          </Link>
-                        </div>
-                      </motion.div>
-
-                      {/* Corner accent */}
-                      <div className="absolute top-4 right-4 w-8 h-8 bg-gold/10 backdrop-blur-sm border border-gold/30 rounded-xl flex items-center justify-center">
-                        <Sparkles size={14} className="text-gold" />
-                      </div>
-                    </div>
-                  </TiltCard>
-                </motion.div>
-              </AnimatePresence>
+            {/* Quick Trending Filter Tags */}
+            <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+              <span className="font-semibold text-slate-700">Quick Filters:</span>
+              <button
+                type="button"
+                onClick={() => handleQuickTagClick("sapphires", "Sri Lanka", true)}
+                className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-gold/20 hover:text-slate-900 font-medium transition-colors cursor-pointer"
+              >
+                Ceylon Royal Blue (Unheated)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickTagClick("rubies", "Myanmar", true)}
+                className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-gold/20 hover:text-slate-900 font-medium transition-colors cursor-pointer"
+              >
+                Mogok Pigeon&apos;s Blood
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickTagClick("emeralds", "Colombia")}
+                className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-gold/20 hover:text-slate-900 font-medium transition-colors cursor-pointer"
+              >
+                Muzo Vivid Green
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickTagClick("spinels")}
+                className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-gold/20 hover:text-slate-900 font-medium transition-colors cursor-pointer"
+              >
+                Mahenge Neon Spinel
+              </button>
             </div>
           </div>
         </div>
-      </motion.div>
 
-      {/* ── Slide indicators ── */}
-      <div className="relative z-20 flex items-center justify-center gap-6 pb-10">
-        <div className="flex items-center gap-2">
-          {slides.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)}
-              className="group flex items-center gap-2 transition-all duration-300"
-              aria-label={`Slide ${i + 1}`}
-            >
-              <motion.div
-                animate={{ width: i === current ? 36 : 8, backgroundColor: i === current ? "#D4AF37" : "rgba(255,255,255,0.3)" }}
-                transition={{ duration: 0.4 }}
-                className="h-2 rounded-full"
-              />
-            </button>
-          ))}
+        {/* ── Bottom Trust Pillars Ribbon: Center Aligned & Rich Badge Styling ── */}
+        <div className="mt-12 sm:mt-14 pt-7 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center justify-items-center">
+          {/* Pillar 1 */}
+          <div className="flex flex-col items-center text-center max-w-[210px] group">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 flex items-center justify-center text-gold mb-2.5 shadow-md shadow-gold/10 group-hover:scale-110 group-hover:bg-gold/20 transition-all duration-300">
+              <ShieldCheck size={22} className="text-gold" />
+            </div>
+            <div className="text-xs font-bold text-white uppercase tracking-wider">
+              Independent Labs
+            </div>
+            <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              GIA • Gübelin • SSEF • GRS
+            </div>
+          </div>
+
+          {/* Pillar 2 */}
+          <div className="flex flex-col items-center text-center max-w-[210px] group">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-emerald-400/40 flex items-center justify-center text-emerald-400 mb-2.5 shadow-md shadow-emerald-500/10 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all duration-300">
+              <Lock size={21} className="text-emerald-400" />
+            </div>
+            <div className="text-xs font-bold text-white uppercase tracking-wider">
+              100% Insured Escrow
+            </div>
+            <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              Funds held until inspection
+            </div>
+          </div>
+
+          {/* Pillar 3 */}
+          <div className="flex flex-col items-center text-center max-w-[210px] group">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 flex items-center justify-center text-gold mb-2.5 shadow-md shadow-gold/10 group-hover:scale-110 group-hover:bg-gold/20 transition-all duration-300">
+              <Globe size={21} className="text-gold" />
+            </div>
+            <div className="text-xs font-bold text-white uppercase tracking-wider">
+              Bonded Custody
+            </div>
+            <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              Geneva • Dubai • Colombo
+            </div>
+          </div>
+
+          {/* Pillar 4 */}
+          <div className="flex flex-col items-center text-center max-w-[210px] group">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 flex items-center justify-center text-gold mb-2.5 shadow-md shadow-gold/10 group-hover:scale-110 group-hover:bg-gold/20 transition-all duration-300">
+              <Sparkles size={21} className="text-gold" />
+            </div>
+            <div className="text-xs font-bold text-white uppercase tracking-wider">
+              0% Launch Fee
+            </div>
+            <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+              Free dealer consignment
+            </div>
+          </div>
         </div>
-
-        {/* Slide counter */}
-        <div className="text-xs text-brand-text/40 font-mono">
-          {String(current + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
-        </div>
-      </div>
-
-      {/* ── Scroll hint ── */}
-      <motion.div
-        className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-2"
-        animate={{ y: [0, 6, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <span className="text-[10px] text-brand-text/30 uppercase tracking-widest">Scroll</span>
-        <ChevronDown size={16} className="text-brand-text/30" />
-      </motion.div>
-
-      {/* ── Wave divider ── */}
-      <div className="absolute bottom-0 left-0 right-0 pointer-events-none z-10">
-        <svg viewBox="0 0 1440 70" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-          <path d="M0 70L1440 70L1440 25C1200 65 960 5 720 25C480 45 240 5 0 25L0 70Z" fill="#070708" />
-        </svg>
       </div>
     </section>
   );

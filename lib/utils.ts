@@ -39,65 +39,6 @@ export function getEmailLink(email: string, subject?: string): string {
   return `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
 }
 
-export function formatCategoryName(slug: string): string {
-  if (!slug) return "";
-  const map: Record<string, string> = {
-    "lighting": "Lighting & Electrical",
-    "bathware": "Bathware & Sanitaryware",
-    "indoor-lighting": "Indoor Lighting",
-    "outdoor-lighting": "Outdoor Lighting",
-    "commercial-lighting": "Commercial Lighting",
-    "led-bulbs": "LED Bulbs",
-    "led-tube-lights": "LED Tube Lights",
-    "led-ceiling-lights": "LED Ceiling Lights",
-    "led-strip-lighting": "LED Strip Lighting",
-    "led-mirror-lights": "LED Mirror Lights",
-    "led-step-lights": "LED Step Lights",
-    "electrical-items": "Electrical Items",
-    "toilets-wc": "Toilets (WC)",
-    "wash-basins": "Wash Basins",
-    "faucets-mixers": "Faucets & Mixers",
-    "showers": "Showers",
-    "bathroom-accessories": "Bathroom Accessories",
-    "bathroom-mirrors": "Bathroom Mirrors",
-    "vanity-units": "Vanity Units",
-    "kitchen-sinks-faucets": "Kitchen Sinks & Faucets",
-    "plumbing-accessories": "Plumbing Accessories",
-  };
-  return map[slug] || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-}
-
-export function buildProductWhatsAppMessage(product: {
-  id?: string | number;
-  name: string;
-  slug: string;
-  category?: string;
-  subcategory?: string;
-}): string {
-  const isBathware = product.category === "bathware" || [
-    "toilets-wc", "wash-basins", "faucets-mixers", "showers",
-    "bathroom-accessories", "bathroom-mirrors", "vanity-units",
-    "kitchen-sinks-faucets", "plumbing-accessories"
-  ].includes(product.subcategory || product.category || "");
-
-  const mainCat = isBathware ? "Bathware & Sanitaryware" : "Lighting & Electrical";
-  const subCat = product.subcategory ? formatCategoryName(product.subcategory) : formatCategoryName(product.category || "");
-  const modelId = product.id ? `#${product.id}` : `#${product.slug}`;
-  const productUrl = `https://www.oceanlighting.lk/products/${product.slug}`;
-
-  return `Hello Ocean Lighting Solutions,
-
-I would like to inquire about the following product:
-
-📌 Product Name: ${product.name}
-🆔 Model / ID: ${modelId}
-📂 Main Category: ${mainCat}
-🏷️ Subcategory: ${subCat}
-🔗 Website Link: ${productUrl}
-
-Please provide price details, stock availability, and delivery options. Thank you!`;
-}
-
 /**
  * Safely parses JSON values from database columns (handles strings, Buffers, already-parsed objects, null/undefined, and malformed strings)
  */
@@ -126,3 +67,105 @@ export function safeParseJson<T>(value: any, fallback: T): T {
   return fallback;
 }
 
+export function formatCategoryName(category: string): string {
+  if (!category) return "";
+  return category
+    .split(/[-_ ]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+/**
+ * Automated WhatsApp message for gemstone inquiries with full product specs and app link
+ */
+export function buildProductWhatsAppMessage(product: {
+  name: string;
+  modelNumber?: string;
+  model_number?: string;
+  slug?: string;
+  category?: string;
+  carat?: number | string;
+  price?: number | string;
+  origin?: string;
+  certLab?: string;
+  cert_lab?: string;
+  sellerName?: string;
+  seller_name?: string;
+}, baseUrl?: string): string {
+  const code = product.modelNumber || product.model_number || product.slug || "";
+  const origin = product.origin ? ` | Origin: ${product.origin}` : "";
+  const lab = (product.certLab || product.cert_lab) ? ` | Lab: ${product.certLab || product.cert_lab}` : "";
+  const caratText = product.carat ? ` (${product.carat} ct)` : "";
+  const priceText = product.price ? ` | Listed Value: $${Number(product.price).toLocaleString()}` : "";
+  const host = typeof window !== "undefined" ? window.location.origin : (baseUrl || "https://azytiongemtrade.com");
+  const link = product.slug ? `${host}/gemstones/${product.slug}` : host;
+  const seller = product.sellerName || product.seller_name;
+  const sellerGreeting = seller ? `Hello ${seller} (via Azytion GemTrade Concierge)` : `Hello Azytion GemTrade Trade Desk`;
+
+  return `${sellerGreeting},
+
+I am interested in acquiring this listed gemstone on Azytion GemTrade:
+• Gemstone: ${product.name}${caratText}
+• Lot Ref: ${code}${origin}${lab}${priceText}
+• Product Link: ${link}
+
+Please provide physical inspection window details, current availability, and escrow acquisition procedure.
+
+Azytion GemTrade — Global Gemstone Marketplace`;
+}
+
+/**
+ * Automated WhatsApp message for sellers wishing to list their gemstones
+ */
+export function buildSellerListingWhatsAppMessage(): string {
+  return `Hello Azytion GemTrade Consignment Desk,
+
+I would like to list my certified gemstone in the Azytion GemTrade marketplace.
+
+• Consignor / Seller Name: 
+• Gemstone Variety (e.g. Royal Blue Sapphire, Mogok Ruby, Muzo Emerald): 
+• Carat Weight: 
+• Origin (e.g. Sri Lanka, Burma, Colombia, Tanzania): 
+• Cut & Shape: 
+• Treatment Status (e.g. Unheated / 100% Natural, Heated, Minor Oil): 
+• Certification Authority (GIA, Gübelin, GRS, SSEF, Lotus, other): 
+• Report / Certificate Number: 
+• Asking Price (USD): 
+
+I am attaching certificate scans, high-resolution facet images, and 360° video below for your appraisal and publication.
+
+Azytion GemTrade — Global Gemstone Marketplace`;
+}
+
+/**
+ * Automated general inquiry WhatsApp message
+ */
+export function buildGeneralInquiryWhatsAppMessage(topic?: string): string {
+  const topicText = topic ? ` regarding ${topic}` : "";
+  return `Hello Azytion GemTrade Trade Desk,
+
+I would like to consult with your senior gemological advisors${topicText}.
+
+Please connect me with a trade desk specialist.
+
+Azytion GemTrade — Global Gemstone Marketplace`;
+}
+
+export function formatCurrency(amount: number | string | undefined | null, currency = "USD"): string {
+  if (amount === undefined || amount === null || amount === "") return "Price on Request";
+  const num = typeof amount === "string" ? parseFloat(amount) : amount;
+  if (isNaN(num)) return "Price on Request";
+  if (currency === "USD") {
+    return `$${num.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  }
+  if (currency === "LKR") {
+    return `LKR ${(num * 300).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  }
+  if (currency === "EUR") {
+    return `€${(num * 0.92).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  }
+  if (currency === "GBP") {
+    return `£${(num * 0.79).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  }
+  return `$${num.toLocaleString()}`;
+}

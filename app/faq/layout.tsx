@@ -1,31 +1,57 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) | Ocean Lighting Solutions Negombo",
+  title: "Frequently Asked Questions (FAQ) | Azytion GemTrade",
   description:
-    "Find answers to common questions about LED lighting, bathware products, delivery across Sri Lanka, showroom location in Negombo, warranty, and bulk orders.",
+    "Find answers to common questions about Ceylon sapphire authentication, certified gemstones, international insured shipping, escrow payments, and selling with Azytion GemTrade.",
   keywords: [
-    "Ocean Lighting FAQ",
-    "LED lights warranty Sri Lanka",
-    "lighting delivery Negombo",
-    "lighting showroom opening hours Negombo",
+    "Gemstone FAQ",
+    "Ceylon Sapphire certification",
+    "GIA certified gemstones",
+    "Sri Lanka gemstone export",
+    "GemTrade escrow process",
+    "Natural untreated sapphires",
   ],
-  alternates: { canonical: "https://www.oceanlighting.lk/faq" },
+  alternates: { canonical: "https://azytiongemtrade.com/faq" },
   openGraph: {
-    title: "Frequently Asked Questions (FAQ) | Ocean Lighting Solutions Negombo",
-    description: "Get answers to your questions regarding LED lighting, bathware, delivery, and showroom details in Negombo, Sri Lanka.",
-    url: "https://www.oceanlighting.lk/faq",
-    siteName: "Ocean Lighting Solutions",
-    images: [{ url: "https://www.oceanlighting.lk/og-image.jpg", alt: "Ocean Lighting FAQ" }],
+    title: "Frequently Asked Questions (FAQ) | Azytion GemTrade",
+    description:
+      "Frequently asked questions regarding lab-certified Ceylon sapphires, rubies, spinels, insured global transit, and authentication protocols.",
+    url: "https://azytiongemtrade.com/faq",
+    siteName: "Azytion GemTrade",
+    images: [{ url: "https://azytiongemtrade.com/azytion-logo.png", alt: "Azytion GemTrade FAQ" }],
   },
 };
 
 const faqs = [
-  { question: "What types of lighting products do you carry?", answer: "We carry a comprehensive range including LED panel lights, chandeliers, pendant lights, track lighting, outdoor flood lights, solar garden lights, LED strip lights, industrial high bay lights, and much more." },
-  { question: "Do you offer island-wide delivery?", answer: "Yes, we deliver across Sri Lanka." },
-  { question: "What warranty do your products come with?", answer: "Warranty periods range from 1 to 5 years depending on product and brand." },
-  { question: "Can I visit your showroom to see products in person?", answer: "Yes! Visit our showroom at 591, Chilaw Road, Kattuwa, Negombo." },
-  { question: "Do you carry smart lighting products?", answer: "Yes, we carry smart LED strips, smart bulbs, and dimmable lighting systems." },
+  {
+    question: "Are all gemstones on Azytion GemTrade 100% natural and certified?",
+    answer: "Yes. Every single gemstone listed on Azytion GemTrade undergoes thorough gemological verification. Each stone is accompanied by recognized laboratory certificates (such as GIA, GRS, Gübelin, SSEF, or certified National Gem & Jewellery Authority reports) verifying carat weight, color grade, origin, and thermal treatment status.",
+  },
+  {
+    question: "How do you guarantee Ceylon origin?",
+    answer: "Our Ceylon sapphires and fine gems are sourced directly from verified mining syndicates and master cutters in Ratnapura, Elahera, and Pelmadulla. Origin determination is independently verified using spectroscopic analysis and microscopic inclusion profiling by world-class gemological laboratories.",
+  },
+  {
+    question: "How does international shipping and insurance work?",
+    answer: "We offer worldwide insured transit through specialized secure armored carriers including Brinks, Malca-Amit, and FedEx International Priority Secured. Shipments are 100% insured for their full declared appraisal value from dispatch until physical handover and signature verification.",
+  },
+  {
+    question: "Can I inspect a gemstone in person before finalizing purchase?",
+    answer: "Yes. We arrange private viewing appointments at our primary offices at the World Trade Center in Colombo, Sri Lanka, as well as partner private vault facilities in Dubai and Singapore for investment-grade stones upon pre-qualification.",
+  },
+  {
+    question: "What payment methods and escrow options are supported?",
+    answer: "We accept verified international wire transfers (SWIFT/IBAN), accredited bank drafts, and secure multi-sign escrow arrangements for high-value transactions to ensure complete buyer and seller protection.",
+  },
+  {
+    question: "How can I sell my certified gemstones through Azytion GemTrade?",
+    answer: "You can apply via our 'Sell Gemstones' portal. You will submit your lab certification report number, high-resolution photography/360-degree video, and gemological specifications. Our curation board evaluates submissions within 24 to 48 hours.",
+  },
+  {
+    question: "What is your return policy?",
+    answer: "We offer a 7-day inspection period upon receipt of the gemstone. If the gemstone does not match the accompanying certificate specifications or condition report, you may initiate a return for a full refund through our secured logistics network.",
+  },
 ];
 
 const faqJsonLd = {

@@ -54,7 +54,7 @@ export default function InquiriesPage() {
   const fetchInquiries = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/inquiries");
+      const res = await fetch("/api/inquiries", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setInquiries(Array.isArray(data) ? data.map(normalise) : []);
@@ -111,16 +111,16 @@ export default function InquiriesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">Inquiries</h2>
-          <p className="text-white/40 text-sm mt-0.5">
-            {unread > 0 ? <span className="text-red-400 font-medium">{unread} unread · </span> : null}
-            {inquiries.length} total
+          <h2 className="font-serif text-2xl font-bold text-white tracking-tight">Client Inquiries & Consignments</h2>
+          <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
+            {unread > 0 ? <span className="text-rose-400 font-semibold">{unread} unread · </span> : null}
+            {inquiries.length} total gemstone inquiry requests
           </p>
         </div>
       </div>
 
       {inquiries.length === 0 ? (
-        <div className="bg-[#0d0d10] rounded-2xl border border-white/6 p-16 text-center">
+        <div className="bg-[#0B192C] rounded-2xl border border-slate-800 p-16 text-center">
           <Inbox size={36} className="mx-auto mb-3 text-white/15" />
           <p className="text-white/40 font-medium">No inquiries yet</p>
           <p className="text-white/20 text-sm mt-1 font-light">Contact form submissions will appear here.</p>
@@ -137,7 +137,7 @@ export default function InquiriesPage() {
                 placeholder="Search inquiries..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full pl-9 pr-9 py-2.5 bg-[#0d0d10] text-white border border-white/8 rounded-xl text-sm outline-none focus:border-gold/40 focus:ring-2 focus:ring-gold/8 transition-all placeholder:text-white/20"
+                className="w-full pl-9 pr-9 py-2.5 bg-[#060F1A] text-white border border-slate-700/80 rounded-xl text-sm outline-none focus:border-gold transition-all placeholder:text-slate-500"
               />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60">
@@ -161,9 +161,9 @@ export default function InquiriesPage() {
                     className={cn(
                       "w-full text-left rounded-xl border p-4 transition-all duration-200",
                       selected === inquiry.id
-                        ? "bg-gold/6 border-gold/25"
-                        : "bg-[#0d0d10] border-white/5 hover:border-white/12",
-                      inquiry.status === "unread" && "border-l-2 border-l-red-500"
+                        ? "bg-gold/15 border-gold/40 shadow-sm"
+                        : "bg-[#0B192C] border-slate-800 hover:border-slate-700",
+                      inquiry.status === "unread" && "border-l-2 border-l-rose-500"
                     )}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -203,7 +203,7 @@ export default function InquiriesPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="bg-[#0d0d10] rounded-2xl border border-white/6 overflow-hidden sticky top-20"
+                  className="bg-[#0B192C] rounded-2xl border border-slate-800 overflow-hidden sticky top-20"
                   style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.4)" }}
                 >
                   {/* Detail header */}
@@ -302,7 +302,7 @@ export default function InquiriesPage() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="bg-[#0d0d10] rounded-2xl border border-white/6 p-16 text-center"
+                  className="bg-[#0B192C] rounded-2xl border border-slate-800 p-16 text-center"
                 >
                   <MessageSquare size={36} className="mx-auto mb-3 text-white/10" />
                   <p className="text-white/30 text-sm">Select an inquiry to view details</p>

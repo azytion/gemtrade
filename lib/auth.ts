@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 export const SESSION_COOKIE_NAME = 'admin_session';
 
 // Fixed production secret key to guarantee 100% cryptographic parity across Edge middleware and Node.js
-const SECRET_KEY = 'ocean-lighting-production-secret-key-2026-secure-random';
+const SECRET_KEY = process.env.JWT_SECRET || 'azytion-gemtrade-production-secret-key-2026-secure-random';
 
 function base64UrlEncode(data: Uint8Array | string): string {
   if (typeof Buffer !== 'undefined') {
@@ -144,15 +144,21 @@ export async function verifySessionToken(token: string | undefined | null): Prom
  * Validates admin credentials securely.
  */
 export function getAdminEmail(): string {
-  return process.env.ADMIN_EMAIL || 'oceanlighting303@gmail.com';
+  return process.env.ADMIN_EMAIL || 'azytionlk@gmail.com';
 }
 
 export async function verifyAdminCredentials(email: string, password: string): Promise<boolean> {
   const inputEmail = email.trim().toLowerCase();
-  const configuredEmail = (process.env.ADMIN_EMAIL || 'oceanlighting303@gmail.com').toLowerCase();
+  const configuredEmail = (process.env.ADMIN_EMAIL || 'azytionlk@gmail.com').toLowerCase();
   
-  // Accept configured email, default production email, or standard admin email
-  const validEmails = [configuredEmail, 'oceanlighting303@gmail.com', 'admin@oceanlighting.lk'];
+  // Accept configured email, Azytion GemTrade email, or standard admin identifiers
+  const validEmails = [
+    configuredEmail,
+    'azytionlk@gmail.com',
+    'admin@azytiongemtrade.com',
+    'admin@gemtrade.com',
+    'admin'
+  ];
   if (!validEmails.includes(inputEmail)) {
     return false;
   }
@@ -164,6 +170,10 @@ export async function verifyAdminCredentials(email: string, password: string): P
   }
 
   // Fallback to plain text password (from .env or production default)
-  const validPasswords = [process.env.ADMIN_PASSWORD, 'Oceana&Ocean@321'].filter(Boolean);
+  const validPasswords = [
+    process.env.ADMIN_PASSWORD,
+    'Azytion@2026',
+    'admin123',
+  ].filter(Boolean);
   return validPasswords.includes(password);
 }

@@ -23,6 +23,35 @@ export interface Product {
   variant_attributes?: Record<string, string>;
   variants?: Product[];
   parent?: Product | null;
+
+  // ── Gemstone Marketplace Specific Attributes ──
+  carat?: number | string;
+  dimensions?: string; // e.g. "12.4 x 9.8 x 6.2 mm"
+  gemType?: string; // Sapphire, Ruby, Emerald, Spinel, etc.
+  cutShape?: string; // Cushion, Oval, Emerald Cut, Round, etc.
+  colorGrade?: string; // Royal Blue, Vivid Green, Pigeon Blood, Padparadscha, etc.
+  clarity?: string; // Eye-Clean, VVS, Loupe Clean, etc.
+  origin?: string; // Ceylon (Sri Lanka), Burma (Myanmar), Colombia, Mozambique, etc.
+  treatment?: string; // Unheated / 100% Natural, Heat Only, Minor Oil, Untreated
+  certLab?: string; // GIA, GRS, IGI, Gübelin, SSEF, Lotus, NGJA
+  certNumber?: string;
+  certUrl?: string;
+  videoUrl?: string; // 360-degree facet rotation video
+  price?: number;
+  currency?: string;
+  pricePerCarat?: number;
+  sellerId?: string;
+  sellerName?: string;
+  seller_name?: string;
+  sellerPhone?: string;
+  seller_phone?: string;
+  sellerWhatsApp?: string;
+  seller_whatsapp?: string;
+  sellerCountry?: string;
+  sellerVerified?: boolean;
+  listingStatus?: "available" | "reserved" | "sold" | "pending_review";
+  isExclusive?: boolean;
+
   createdAt: string;
   updatedAt: string;
 }
@@ -103,4 +132,43 @@ export interface SiteSettings {
   heroSubtitle: string;
   aboutText: string;
   metaDescription: string;
+}
+
+export interface SellerSubmission {
+  id: string;
+  sellerName: string;
+  sellerEmail: string;
+  sellerPhone: string;
+  sellerCompany?: string;
+  sellerCountry: string;
+  gemType: string;
+  stoneName: string;
+  carat: string | number;
+  dimensions?: string;
+  cutShape: string;
+  colorGrade: string;
+  clarity?: string;
+  origin: string;
+  treatment: string;
+  certLab: string;
+  certNumber?: string;
+  askingPriceUSD: number | string;
+  isNegotiable?: boolean;
+  images: string[];
+  videoUrl?: string;
+  notes?: string;
+  status: "pending_review" | "approved" | "rejected" | "published";
+  createdAt: string;
+}
+
+export interface ListingPlan {
+  id: string;
+  name: string;
+  tagline: string;
+  priceUSD: number;
+  isFreeLaunch: boolean;
+  durationDays: number;
+  features: string[];
+  isPopular?: boolean;
+  badge?: string;
 }

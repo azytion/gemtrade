@@ -1,5 +1,5 @@
 /**
- * Image normalization and proxy helpers for Ocean Lighting Solutions.
+ * Image normalization and proxy helpers for Azytion GemTrade.
  * Automatically handles:
  * - Google Drive share links (view?usp=sharing, open?id=..., /d/FILE_ID)
  * - Pinterest pin links (pinterest.com/pin/..., pin.it/...)

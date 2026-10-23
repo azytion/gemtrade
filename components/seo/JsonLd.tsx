@@ -14,103 +14,43 @@ export function JsonLd({ data }: JsonLdProps) {
 export function generateOrganizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Ocean Lighting Solutions",
+    "@type": "JewelryStore",
+    name: "Azytion GemTrade",
     description:
-      "Sri Lanka's trusted destination for premium LED lighting, electrical items, and bathware. Showroom at 591, Chilaw Road, Kattuwa, Negombo.",
-    url: "https://www.oceanlighting.lk",
-    logo: "https://www.oceanlighting.lk/logo.png",
+      "Global Gemstone Marketplace connecting certified miners, lapidaries, and fine gem dealers with international collectors and jewelry houses.",
+    url: "https://azytiongemtrade.com",
+    logo: "https://azytiongemtrade.com/logo.png",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "591, Chilaw Road, Kattuwa",
-      addressLocality: "Negombo",
+      streetAddress: "World Trade Center, Echelon Square",
+      addressLocality: "Colombo",
       addressRegion: "Western Province",
       addressCountry: "LK",
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+94314300657",
-      contactType: "customer service",
-      availableLanguage: ["English", "Sinhala", "Tamil"],
+      telephone: "+94112345678",
+      contactType: "concierge trade desk",
+      availableLanguage: ["English", "French", "German", "Sinhala", "Tamil"],
     },
-    sameAs: [
-      "https://facebook.com/oceanlighting",
-      "https://instagram.com/oceanlighting",
-    ],
   };
 }
 
 export function generateLocalBusinessSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "HomeGoodsStore",
-    name: "Ocean Lighting Solutions",
-    image: "https://www.oceanlighting.lk/logo.png",
+    "@type": "JewelryStore",
+    name: "Azytion GemTrade",
+    description: "International Gemological Marketplace & Custody Exchange",
+    url: "https://azytiongemtrade.com",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "591, Chilaw Road, Kattuwa",
-      addressLocality: "Negombo",
-      addressRegion: "Western Province",
-      postalCode: "11500",
+      streetAddress: "World Trade Center, Echelon Square",
+      addressLocality: "Colombo",
       addressCountry: "LK",
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: "7.2104848",
-      longitude: "79.8384555",
-    },
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "18:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Saturday",
-        opens: "08:00",
-        closes: "16:00",
-      },
-    ],
-    priceRange: "$$",
-  };
-}
-
-export function generateProductSchema(
-  products: Array<{
-    name: string;
-    description: string;
-    images: string[];
-    price?: string;
-    brand?: string;
-    sku?: string;
-  }>
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: products.map((product, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.name,
-        description: product.description,
-        image: product.images,
-        brand: product.brand
-          ? { "@type": "Brand", name: product.brand }
-          : undefined,
-        sku: product.sku,
-        offers: product.price
-          ? {
-              "@type": "Offer",
-              price: product.price,
-              priceCurrency: "LKR",
-              availability: "https://schema.org/InStock",
-            }
-          : undefined,
-      },
-    })),
+    priceRange: "$$$$",
+    currenciesAccepted: "USD, EUR, GBP, LKR",
+    paymentAccepted: "Escrow, Wire Transfer, Crypto USDT",
   };
 }

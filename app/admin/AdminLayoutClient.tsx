@@ -7,23 +7,21 @@ import Image from "next/image";
 import {
   LayoutDashboard, Package, FolderOpen, MessageSquare,
   Settings, LogOut, Menu, X, Image as ImageIcon,
-  ChevronRight, ExternalLink, Bell, Search, Building2, Images, Quote, Award,
+  ChevronRight, ExternalLink, DollarSign, Quote, Star,
+  Search, Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { Toaster } from "react-hot-toast";
 
 const navItems = [
-  { href: "/admin/dashboard",    label: "Dashboard",       icon: LayoutDashboard, badge: null },
-  { href: "/admin/products",     label: "Products",        icon: Package,         badge: null },
-  { href: "/admin/categories",   label: "Categories",      icon: FolderOpen,      badge: null },
-  { href: "/admin/projects",     label: "Projects",        icon: Building2,       badge: null },
-  { href: "/admin/gallery",      label: "Gallery",         icon: Images,          badge: null },
-  { href: "/admin/testimonials", label: "Testimonials",    icon: Quote,           badge: null },
-  { href: "/admin/brands",       label: "Partners / Brands", icon: Award,          badge: null },
-  { href: "/admin/inquiries",    label: "Inquiries",       icon: MessageSquare,   badge: null },
-  { href: "/admin/media",        label: "Media",           icon: ImageIcon,       badge: null },
-  { href: "/admin/settings",     label: "Settings",        icon: Settings,        badge: null },
+  { href: "/admin/dashboard",    label: "Dashboard",           icon: LayoutDashboard, badge: null },
+  { href: "/admin/products",     label: "Gemstones / Lots",    icon: Package,         badge: null },
+  { href: "/admin/categories",   label: "Gem Categories",      icon: FolderOpen,      badge: null },
+  { href: "/admin/currencies",   label: "Currencies & Rates",  icon: DollarSign,      badge: null },
+  { href: "/admin/testimonials", label: "Testimonials",        icon: Quote,           badge: null },
+  { href: "/admin/inquiries",    label: "Inquiries & Consign", icon: MessageSquare,   badge: null },
+  { href: "/admin/settings",     label: "Platform Settings",   icon: Settings,        badge: null },
 ];
 
 function SidebarContent({ pathname, onLinkClick, onLogout }: {
@@ -32,23 +30,33 @@ function SidebarContent({ pathname, onLinkClick, onLogout }: {
   onLogout: () => void;
 }) {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[#0B192C] text-white">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5 shrink-0">
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-800 shrink-0">
         <Link href="/admin/dashboard" className="flex items-center gap-3 group" onClick={onLinkClick}>
-          <div className="relative w-9 h-9 rounded-xl bg-gold/10 border border-gold/20 overflow-hidden flex items-center justify-center shrink-0">
-            <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-slate-200 p-0.5 flex items-center justify-center shadow-xs group-hover:border-gold transition-colors shrink-0">
+            <img
+              src="/azytion-logo.png"
+              alt="Azytion GemTrade"
+              className="w-full h-full object-contain"
+              onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
+            />
           </div>
-          <div>
-            <div className="text-sm font-bold text-white tracking-wide leading-none">Ocean Lighting</div>
-            <div className="text-[10px] text-gold/50 tracking-widest uppercase leading-none mt-0.5">Admin Panel</div>
+          <div className="flex flex-col">
+            <div className="flex items-baseline tracking-tight">
+              <span className="font-sans text-sm font-black text-white leading-none">AZYTION</span>
+              <span className="font-sans text-sm font-bold text-gold ml-1 leading-none">GEMTRADE</span>
+            </div>
+            <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest leading-tight mt-1">
+              Admin Vault Console
+            </span>
           </div>
         </Link>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-        <p className="text-[10px] text-white/20 uppercase tracking-widest font-semibold px-3 mb-2">Navigation</p>
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold px-3 mb-2">Vault Management</p>
         {navItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
           return (
@@ -57,49 +65,42 @@ function SidebarContent({ pathname, onLinkClick, onLogout }: {
               href={item.href}
               onClick={onLinkClick}
               className={cn(
-                "relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group",
+                "relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 group",
                 isActive
-                  ? "bg-gold/12 text-gold"
-                  : "text-white/40 hover:text-white hover:bg-white/5"
+                  ? "bg-gold/15 text-gold shadow-sm border border-gold/30"
+                  : "text-slate-300 hover:text-white hover:bg-white/5"
               )}
             >
-              {isActive && (
-                <motion.div
-                  layoutId="admin-nav-active"
-                  className="absolute inset-0 rounded-xl bg-gold/10 border border-gold/15"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-                />
-              )}
-              <item.icon size={17} className="relative z-10 shrink-0" />
+              <item.icon size={16} className={cn("relative z-10 shrink-0", isActive ? "text-gold" : "text-slate-400 group-hover:text-gold")} />
               <span className="relative z-10 flex-1">{item.label}</span>
               {item.badge && (
-                <span className="relative z-10 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="relative z-10 px-1.5 py-0.5 bg-rose-500 text-white text-[9px] font-bold rounded-full">
                   {item.badge}
                 </span>
               )}
-              {isActive && <ChevronRight size={13} className="relative z-10 ml-auto text-gold/60" />}
+              {isActive && <ChevronRight size={13} className="relative z-10 ml-auto text-gold" />}
             </Link>
           );
         })}
       </nav>
 
       {/* Bottom */}
-      <div className="px-3 py-4 border-t border-white/5 space-y-0.5 shrink-0">
+      <div className="px-3 py-4 border-t border-slate-800 space-y-1 shrink-0 bg-[#060F1A]/50">
         <Link
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/30 hover:text-white hover:bg-white/5 transition-all"
+          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-gold hover:bg-white/5 transition-all"
         >
-          <ExternalLink size={17} />
-          <span>View Website</span>
+          <ExternalLink size={16} className="text-slate-400" />
+          <span>View Public Marketplace</span>
         </Link>
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/30 hover:text-red-400 hover:bg-red-500/5 transition-all"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
         >
-          <LogOut size={17} />
-          <span>Sign Out</span>
+          <LogOut size={16} className="text-slate-400" />
+          <span>Exit Console</span>
         </button>
       </div>
     </div>
@@ -129,9 +130,9 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
   const currentLabel = currentPage?.label || "Admin Panel";
 
   return (
-    <div className="flex min-h-screen bg-[#0a0a0c]">
+    <div className="flex min-h-screen bg-[#07111E] font-sans">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col fixed top-0 left-0 z-30 w-64 h-screen bg-[#0d0d10] border-r border-white/5">
+      <aside className="hidden lg:flex flex-col fixed top-0 left-0 z-30 w-64 h-screen bg-[#0B192C] border-r border-slate-800">
         <SidebarContent pathname={pathname} onLogout={handleLogout} />
       </aside>
 
@@ -142,7 +143,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="lg:hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm"
+            className="lg:hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -156,11 +157,11 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-            className="lg:hidden fixed top-0 left-0 z-50 w-72 h-screen bg-[#0d0d10] border-r border-white/5 flex flex-col"
+            className="lg:hidden fixed top-0 left-0 z-50 w-72 h-screen bg-[#0B192C] border-r border-slate-800 flex flex-col"
           >
             <button
               onClick={() => setSidebarOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-white/30 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -169,75 +170,68 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         )}
       </AnimatePresence>
 
-      {/* Main */}
+      {/* Main Container */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex items-center gap-3 h-14 px-4 lg:px-6 bg-[#0d0d10]/95 backdrop-blur-md border-b border-white/5">
+        <header className="sticky top-0 z-20 flex items-center gap-3 h-16 px-4 lg:px-6 bg-[#0B192C]/95 backdrop-blur-md border-b border-slate-800">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="lg:hidden p-2 rounded-xl text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+            className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
           >
             <Menu size={20} />
           </button>
 
-          {/* Page title */}
-          <div className="flex items-center gap-2">
-            {currentPage && <currentPage.icon size={16} className="text-gold/60" />}
-            <h1 className="font-semibold text-white text-sm">{currentLabel}</h1>
+          {/* Page title with app font-serif */}
+          <div className="flex items-center gap-2.5">
+            {currentPage && <currentPage.icon size={17} className="text-gold" />}
+            <h1 className="font-serif font-bold text-white text-base tracking-tight">{currentLabel}</h1>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
-            {/* Search shortcut */}
-            <button className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/8 rounded-xl text-xs text-white/30 hover:text-white/60 transition-colors">
-              <Search size={13} />
-              <span>Search</span>
-              <kbd className="text-[9px] border border-white/10 rounded px-1 py-0.5">⌘K</kbd>
-            </button>
-
-            {/* Notifications */}
-            <button className="relative p-2 rounded-xl text-white/30 hover:text-white hover:bg-white/5 transition-colors">
-              <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" />
-            </button>
-
-            {/* View site */}
-            <Link href="/" target="_blank" rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-white/40 hover:text-gold hover:bg-gold/8 transition-all border border-white/5">
-              <ExternalLink size={12} /> View Site
+          <div className="flex items-center gap-2.5 ml-auto">
+            {/* View live website */}
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-gold hover:bg-gold/10 transition-all border border-slate-700/80 bg-[#060F1A]"
+            >
+              <ExternalLink size={12} className="text-gold" />
+              <span className="hidden sm:inline">Storefront</span>
             </Link>
 
-            {/* Avatar */}
-            <div className="w-8 h-8 rounded-full bg-gold-gradient flex items-center justify-center text-brand-dark text-xs font-bold">
-              A
+            {/* Admin Avatar */}
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-gold to-[#8A681F] flex items-center justify-center text-[#0B192C] text-xs font-black shadow-sm">
+              AZ
             </div>
           </div>
         </header>
 
-        {/* Content */}
-        <main className="flex-1 p-4 lg:p-6 bg-[#0a0a0c]">
+        {/* Content Area */}
+        <main className="flex-1 p-4 lg:p-7 bg-[#07111E]">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>
         </main>
 
-        <footer className="px-6 py-3 border-t border-white/5 bg-[#0d0d10]">
-          <p className="text-[11px] text-white/20 text-center">
-            Ocean Lighting Solutions · Admin Panel · v1.0
+        <footer className="px-6 py-3.5 border-t border-slate-800 bg-[#0B192C]">
+          <p className="text-[11px] text-slate-400 text-center font-mono">
+            Azytion GemTrade · Certified Gemstone Marketplace · Admin Console v1.0
           </p>
         </footer>
 
-        {/* Single Toaster for all admin pages (except login which has its own) */}
+        {/* Unified Toast notification styled with app navy & gold */}
         <Toaster
           position="top-right"
           toastOptions={{
             duration: 3500,
             style: {
-              background: "#1A1A1E",
-              color: "#D4AF37",
-              borderRadius: "12px",
+              background: "#0B192C",
+              color: "#FAF9F5",
+              borderRadius: "14px",
               fontWeight: "600",
               fontSize: "13px",
-              border: "1px solid rgba(212,175,55,0.2)",
+              border: "1px solid rgba(197, 158, 63, 0.35)",
+              boxShadow: "0 20px 40px rgba(0,0,0,0.4)",
             },
           }}
         />

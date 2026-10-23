@@ -6,20 +6,24 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const DEFAULT_SETTINGS = {
-  companyName: 'Ocean Lighting Solutions',
-  tagline: 'Premium Lighting & Bathware',
-  address: '',
-  email: '',
-  website: '',
-  telephone: '',
-  mobile: '',
-  whatsapp: '',
-  businessHours: { weekdays: '', saturday: '', sunday: '' },
+  companyName: 'Azytion GemTrade',
+  tagline: 'Global Gemstone Marketplace',
+  address: 'World Trade Center, Echelon Square, Colombo 01, Sri Lanka',
+  email: 'azytionlk@gmail.com',
+  website: 'www.azytiongemtrade.com',
+  telephone: '+94 72 3344 070',
+  mobile: '+94 75 533 1445',
+  whatsapp: '94723344070',
+  businessHours: {
+    weekdays: '24/7 Global Broker Desk (Mon – Fri)',
+    saturday: 'Saturday: 9:00 AM – 6:00 PM GMT',
+    sunday: 'Sunday: Private Vault Inspection by Appointment',
+  },
   socialMedia: { facebook: '', instagram: '', youtube: '' },
-  heroTitle: 'Welcome',
-  heroSubtitle: '',
-  aboutText: '',
-  metaDescription: '',
+  heroTitle: 'The World\'s Trusted Gateway for Certified Gemstones',
+  heroSubtitle: 'Direct marketplace connecting premier gemstone dealers, artisanal miners, and master lapidaries with global collectors and jewelry houses.',
+  aboutText: 'Azytion GemTrade is an international luxury gemstone exchange and concierge marketplace providing authenticated provenance, GIA/Gübelin lab certification verification, insured escrow handling, and worldwide armored logistics.',
+  metaDescription: 'Azytion GemTrade – The premier global marketplace for certified investment-grade gemstones. Explore unheated Ceylon sapphires, Mogok rubies, Muzo emeralds, and rare collector gems.',
 };
 
 export async function GET() {

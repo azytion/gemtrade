@@ -2,210 +2,116 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { Category, Product } from "@/lib/types";
-
-const LIGHTING_SLUGS = [
-  "indoor-lighting", "outdoor-lighting", "commercial-lighting",
-  "led-bulbs", "led-tube-lights", "led-ceiling-lights",
-  "led-strip-lighting", "led-mirror-lights", "led-step-lights", "electrical-items",
-];
-
-function CategoryCard({ category, count, small = false }: {
-  category: { id: string; slug: string; image: string; icon: string; name: string; description: string };
-  count: number;
-  small?: boolean;
-}) {
-  // Route lighting slugs to /lighting, bathware slugs to /bathware
-  const isLighting = LIGHTING_SLUGS.includes(category.slug);
-  const href = isLighting
-    ? `/lighting?category=${category.slug}`
-    : `/bathware?category=${category.slug}`;
-
-  return (
-    <Link
-      href={href}
-      className="group relative overflow-hidden rounded-2xl bg-brand-charcoal border border-brand-border hover:border-gold/50 transition-all duration-300 hover:shadow-gold-glow flex flex-col"
-    >
-      <div className={`relative overflow-hidden ${small ? "h-32" : "h-40"}`}>
-        <img
-          src={category.image || "/placeholder-product.jpg"}
-          alt={category.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = "/placeholder-product.jpg";
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-brand-dark/20 to-transparent" />
-        <div className="absolute top-3 right-3 w-8 h-8 bg-black/40 backdrop-blur-sm rounded-xl flex items-center justify-center text-base border border-white/10">
-          {category.icon}
-        </div>
-        {count > 0 && (
-          <div className="absolute bottom-2 left-3 bg-black/50 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/10">
-            {count} item{count !== 1 ? "s" : ""}
-          </div>
-        )}
-      </div>
-      <div className="p-4 flex flex-col flex-1">
-        <h4 className="font-semibold text-sm text-white mb-1 group-hover:text-gold transition-colors leading-snug">
-          {category.name}
-        </h4>
-        <p className="text-[11px] text-brand-text font-light leading-relaxed line-clamp-2 mb-3 flex-1">
-          {category.description}
-        </p>
-        <div className="flex items-center gap-1 text-gold font-bold text-[10px] uppercase tracking-wider">
-          Browse <ArrowRight size={10} className="group-hover:translate-x-0.5 transition-transform" />
-        </div>
-      </div>
-    </Link>
-  );
-}
+import { ArrowRight, Sparkles, Diamond, ShieldCheck } from "lucide-react";
+import { GEMSTONE_CATEGORIES } from "@/lib/gemstones-data";
+import { Category } from "@/lib/types";
 
 export default function CategoriesSection() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>(GEMSTONE_CATEGORIES);
+
+  const loadCategories = async () => {
+    try {
+      const res = await fetch("/api/categories", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(data);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load categories from API:", err);
+    }
+  };
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const [catRes, prodRes] = await Promise.all([
-          fetch("/api/categories"),
-          fetch("/api/products"),
-        ]);
-        const [catData, prodData] = await Promise.all([
-          catRes.json(),
-          prodRes.json(),
-        ]);
-        setCategories(Array.isArray(catData) ? catData : []);
-        setProducts(Array.isArray(prodData) ? prodData : []);
-      } catch (error) {
-        console.error("Failed to load categories or products:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
+    loadCategories();
+    window.addEventListener("focus", loadCategories);
+    return () => window.removeEventListener("focus", loadCategories);
   }, []);
 
-  const countMap: Record<string, number> = {};
-  products.forEach((p) => {
-    countMap[p.category] = (countMap[p.category] || 0) + 1;
-  });
-
-  const lightingCategories = categories.filter(c => LIGHTING_SLUGS.includes(c.slug));
-  const bathwareCategories = categories.filter(c => !LIGHTING_SLUGS.includes(c.slug));
-
-  if (loading) {
-    return (
-      <section className="section-padding bg-brand-bg relative">
-        <div className="container-custom">
-          <div className="text-center mb-14">
-            <div className="w-40 h-8 mx-auto rounded-full skeleton mb-4" />
-            <div className="w-80 h-10 mx-auto rounded-full skeleton mb-3" />
-            <div className="w-16 h-1 mx-auto skeleton mb-4" />
-            <div className="w-96 h-5 mx-auto rounded-full skeleton" />
-          </div>
-          <div className="space-y-14">
-            <div>
-              <div className="flex items-center justify-between mb-6 pb-3 border-b border-brand-border">
-                <div className="w-48 h-8 rounded-full skeleton" />
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <div key={i} className="bg-brand-charcoal border border-brand-border rounded-2xl overflow-hidden animate-pulse">
-                    <div className="h-32 skeleton" />
-                    <div className="p-4 space-y-2">
-                      <div className="h-3 w-full rounded-full skeleton" />
-                      <div className="h-2 w-full rounded-full skeleton" />
-                      <div className="h-2 w-2/3 rounded-full skeleton" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="section-padding bg-brand-bg relative">
-      <div className="container-custom">
+    <section className="py-20 sm:py-28 bg-[#FAFAF7] border-b border-slate-200/90 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-gold/10 text-gold text-[11px] font-bold tracking-[0.2em] uppercase px-4 py-2 rounded-full mb-4 border border-gold/20">
-            <Sparkles size={12} />
-            Our Collections
-          </div>
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-3 tracking-wide">
-            Explore Our Product Range
-          </h2>
-          <div className="section-divider mx-auto mb-4" />
-          <p className="text-brand-text max-w-2xl mx-auto font-light text-sm md:text-base leading-relaxed">
-            From energy-efficient LED lighting to premium bathware — everything you need for your home, hotel or commercial space.
-          </p>
-        </div>
-
-        <div className="space-y-14">
-          {/* ── Lighting & Electrical ── */}
-          <div>
-            <div className="flex items-center justify-between mb-6 pb-3 border-b border-brand-border">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">💡</span>
-                <h3 className="font-display text-xl md:text-2xl font-bold text-white tracking-wide">
-                  Lighting & Electrical
-                </h3>
-              </div>
-              <Link
-                href="/lighting"
-                className="hidden sm:flex items-center gap-1.5 text-xs text-gold font-bold uppercase tracking-wider hover:gap-2.5 transition-all"
-              >
-                All Lighting <ArrowRight size={13} />
-              </Link>
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E3D0B0] text-[10px] font-bold uppercase tracking-widest text-[#8A681F] shadow-2xs">
+              <Sparkles size={11} className="text-gold" />
+              <span>Certified Collections</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {lightingCategories.map((cat) => (
-                <CategoryCard key={cat.id} category={cat} count={countMap[cat.slug] || 0} small />
-              ))}
-            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+              Explore Certified Gemstone Varieties
+            </h2>
+            <p className="text-sm text-slate-600 max-w-xl font-normal leading-relaxed">
+              Direct access to authenticated loose precious stones, investment corundum, and rare collector crystals from premier global mines.
+            </p>
           </div>
 
-          {/* ── Bathware & Plumbing ── */}
-          <div>
-            <div className="flex items-center justify-between mb-6 pb-3 border-b border-brand-border">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">🚿</span>
-                <h3 className="font-display text-xl md:text-2xl font-bold text-white tracking-wide">
-                  Bathware & Plumbing
-                </h3>
-              </div>
-              <Link
-                href="/bathware"
-                className="hidden sm:flex items-center gap-1.5 text-xs text-gold font-bold uppercase tracking-wider hover:gap-2.5 transition-all"
-              >
-                All Bathware <ArrowRight size={13} />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-4 lg:gap-5">
-              {bathwareCategories.map((cat) => (
-                <CategoryCard key={cat.id} category={cat} count={countMap[cat.slug] || 0} />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="text-center mt-14">
           <Link
-            href="/lighting"
-            className="inline-flex items-center gap-2 bg-gold hover:bg-gold-600 text-brand-dark font-bold px-8 py-4 rounded-xl transition-all duration-300 hover:shadow-gold-glow"
+            href="/gemstones"
+            className="mt-4 md:mt-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 hover:border-gold hover:text-gold transition-all shadow-xs group"
           >
-            View Complete Catalog
-            <ArrowRight size={18} />
+            <span>Browse All Collections</span>
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform text-gold" />
           </Link>
+        </div>
+
+        {/* Categories Grid: 2 columns on mobile, 2 on sm, 4 on lg */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id || cat.slug}
+              href={`/gemstones?category=${cat.slug}`}
+              className="group rounded-2xl bg-white border border-slate-200/90 hover:border-gold hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col relative"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                <img
+                  src={cat.image || "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80"}
+                  alt={cat.name}
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80";
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+                {/* Top-Right Category Icon */}
+                <div className="absolute top-2 right-2 sm:top-3 sm:right-3 w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/95 backdrop-blur-md flex items-center justify-center text-xs sm:text-sm shadow-sm border border-white/40 group-hover:scale-110 transition-transform">
+                  {cat.icon || "💎"}
+                </div>
+
+                {/* Bottom Carat/Lot Count Pill */}
+                <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-black/70 backdrop-blur-md text-white text-[9px] sm:text-[11px] font-semibold flex items-center gap-1 sm:gap-1.5 border border-white/10">
+                  <Diamond size={10} className="text-gold" />
+                  <span>{cat.productCount ?? cat.product_count ?? 0} Lots</span>
+                </div>
+              </div>
+
+              <div className="p-3 sm:p-5 flex flex-col flex-1 justify-between bg-white">
+                <div>
+                  <h3 className="font-serif text-xs sm:text-base font-bold text-[#0F172A] group-hover:text-gold transition-colors mb-1 sm:mb-1.5 line-clamp-1 leading-snug">
+                    {cat.name}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 leading-relaxed font-normal hidden sm:block">
+                    {cat.description}
+                  </p>
+                </div>
+
+                <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs">
+                  <span className="font-bold text-gold group-hover:text-[#A8832D] flex items-center gap-1">
+                    <span>Inspect</span> <ArrowRight size={10} className="group-hover:translate-x-1 transition-transform" />
+                  </span>
+                  <span className="text-[9px] sm:text-[10px] text-slate-400 font-mono hidden sm:flex items-center gap-1">
+                    <ShieldCheck size={11} className="text-emerald-600" /> GIA / GRS
+                  </span>
+                </div>
+              </div>
+
+              {/* Hover gold reveal bottom line */}
+              <div className="h-0.5 w-0 group-hover:w-full bg-gradient-to-r from-gold via-[#EBD8AC] to-gold transition-all duration-300" />
+            </Link>
+          ))}
         </div>
       </div>
     </section>
