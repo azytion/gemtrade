@@ -15,9 +15,15 @@ const FILTER_TABS = [
   { id: "spinels", label: "Rare & Spinel" },
 ];
 
-export default function FeaturedProducts() {
+interface FeaturedProductsProps {
+  initialProducts?: Product[];
+}
+
+export default function FeaturedProducts({ initialProducts }: FeaturedProductsProps) {
   const [activeTab, setActiveTab] = useState("all");
-  const [products, setProducts] = useState<Product[]>(FEATURED_GEMSTONES);
+  const [products, setProducts] = useState<Product[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : FEATURED_GEMSTONES
+  );
 
   const loadProducts = async () => {
     try {
@@ -34,10 +40,12 @@ export default function FeaturedProducts() {
   };
 
   useEffect(() => {
-    loadProducts();
+    if (!initialProducts || initialProducts.length === 0) {
+      loadProducts();
+    }
     window.addEventListener("focus", loadProducts);
     return () => window.removeEventListener("focus", loadProducts);
-  }, []);
+  }, [initialProducts]);
 
   const filtered = products.filter((gem) => {
     if (activeTab === "all") return true;

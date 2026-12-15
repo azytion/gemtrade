@@ -103,7 +103,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: metaDescription,
       images: [
         {
-          url: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=85",
+          url: "/images/hero-bg.jpg",
           width: 1200,
           height: 630,
           alt: `${companyName} – Certified Gemstones from Global Origins`,
@@ -114,7 +114,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: `${companyName} – Global Gemstone Marketplace`,
       description: metaDescription,
-      images: ["https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=85"],
+      images: ["/images/hero-bg.jpg"],
     },
     robots: {
       index: true,
@@ -139,12 +139,17 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+import { getDbCategories } from "@/lib/db-gemstones"
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const settings = await fetchSettings()
+  const [settings, categories] = await Promise.all([
+    fetchSettings(),
+    getDbCategories(),
+  ])
   const companyName = settings.companyName || DEFAULT_COMPANY_NAME
 
   const jsonLd = {
@@ -179,7 +184,7 @@ export default async function RootLayout({
           <WishlistProvider>
             <CompareProvider>
               <WhatsAppProvider>
-                <LayoutShell>
+                <LayoutShell initialCategories={categories}>
                   {children}
                 </LayoutShell>
               </WhatsAppProvider>

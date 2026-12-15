@@ -9,14 +9,20 @@ import { useCurrency } from "@/context/CurrencyContext";
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialCategories?: any[];
+  initialProducts?: any[];
 }
 
-export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
+export default function SearchModal({ isOpen, onClose, initialCategories, initialProducts }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const { formatPrice } = useCurrency();
-  const [products, setProducts] = useState<any[]>(FEATURED_GEMSTONES);
-  const [categories, setCategories] = useState<any[]>(GEMSTONE_CATEGORIES);
+  const [products, setProducts] = useState<any[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : FEATURED_GEMSTONES
+  );
+  const [categories, setCategories] = useState<any[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : GEMSTONE_CATEGORIES
+  );
 
   useEffect(() => {
     if (isOpen) {

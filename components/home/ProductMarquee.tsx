@@ -7,9 +7,15 @@ import { Product } from "@/lib/types";
 import { useCurrency } from "@/context/CurrencyContext";
 import { MapPin, Sparkles, ArrowRight } from "lucide-react";
 
-export default function ProductMarquee() {
+interface ProductMarqueeProps {
+  initialProducts?: Product[];
+}
+
+export default function ProductMarquee({ initialProducts }: ProductMarqueeProps) {
   const { formatPrice } = useCurrency();
-  const [products, setProducts] = useState<Product[]>(FEATURED_GEMSTONES);
+  const [products, setProducts] = useState<Product[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : FEATURED_GEMSTONES
+  );
 
   const loadProducts = async () => {
     try {
@@ -26,10 +32,12 @@ export default function ProductMarquee() {
   };
 
   useEffect(() => {
-    loadProducts();
+    if (!initialProducts || initialProducts.length === 0) {
+      loadProducts();
+    }
     window.addEventListener("focus", loadProducts);
     return () => window.removeEventListener("focus", loadProducts);
-  }, []);
+  }, [initialProducts]);
 
   const items = [...products, ...products];
 

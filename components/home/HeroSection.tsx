@@ -39,20 +39,20 @@ export default function HeroSection() {
 
   return (
     <section className="relative w-full bg-slate-950 text-white overflow-hidden">
-      {/* ── Full Width Background Image & Balanced Scrim Overlays ── */}
+      {/* Full Width Background Image & Balanced Scrim Overlays */}
       <div className="absolute inset-0 z-0">
         <img
           src="/images/hero-bg.jpg"
           alt="Azytion GemTrade - Global Gemstone Marketplace"
-          className="w-full h-full object-cover object-center transform scale-102 transition-transform duration-1000 opacity-90"
+          className="w-full h-full object-cover object-center scale-105 animate-[scale-in_20s_ease-in-out_infinite_alternate] opacity-90"
         />
         {/* Balanced scrim overlay allowing rich gem facets to shine through */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-950/72 to-[#0B192C]/82" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-slate-950/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/75 to-[#0B192C]/85" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-slate-950/65" />
         
         {/* Ambient gold & sapphire jewel refractions */}
-        <div className="absolute -top-32 right-1/4 w-[520px] h-[520px] bg-[#C59E3F]/20 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute bottom-10 left-10 w-[420px] h-[420px] bg-[#0055FE]/15 rounded-full blur-[130px] pointer-events-none" />
+        <div className="absolute -top-32 right-1/4 w-[520px] h-[520px] bg-[#C59E3F]/25 rounded-full blur-[140px] pointer-events-none animate-orb-float" />
+        <div className="absolute bottom-10 left-10 w-[420px] h-[420px] bg-[#0055FE]/18 rounded-full blur-[130px] pointer-events-none animate-orb-float" style={{ animationDelay: '4s' }} />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-14 sm:pb-20 flex flex-col justify-between">
@@ -88,23 +88,24 @@ export default function HeroSection() {
           </p>
 
           {/* Action CTAs with Sharp Visual Hierarchy */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-4">
             {/* Primary Action Button: Dominant Gold Gradient with subtle glow */}
             <Link
               href="/gemstones"
-              className="px-6 sm:px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-[#D4AF37] via-[#C59E3F] to-[#B0892A] text-slate-950 hover:text-white transition-all duration-300 flex items-center gap-2 shadow-xl shadow-gold/25 hover:shadow-gold/40 hover:-translate-y-0.5 cursor-pointer ring-1 ring-gold/40"
+              className="group px-7 sm:px-9 py-4 rounded-xl font-bold text-sm sm:text-base bg-gradient-to-r from-[#D4AF37] via-[#C59E3F] to-[#B0892A] text-slate-950 hover:text-white transition-all duration-300 flex items-center gap-2.5 shadow-2xl shadow-gold/30 hover:shadow-gold/50 hover:-translate-y-1 cursor-pointer ring-1 ring-gold/50 relative overflow-hidden"
             >
-              <Diamond size={16} />
-              <span>Explore Marketplace Vault</span>
-              <ArrowRight size={15} />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+              <Diamond size={18} className="relative z-10" />
+              <span className="relative z-10">Explore Marketplace Vault</span>
+              <ArrowRight size={16} className="relative z-10 group-hover:translate-x-1 transition-transform" />
             </Link>
 
             {/* Secondary Action Button: Frosted Glass with Gold Border */}
             <Link
               href="/sell"
-              className="px-6 sm:px-7 py-3.5 rounded-xl font-semibold text-xs sm:text-sm bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 hover:border-gold/60 text-white transition-all duration-200 flex items-center gap-2 shadow-sm hover:-translate-y-0.5 cursor-pointer"
+              className="group px-7 sm:px-8 py-4 rounded-xl font-semibold text-sm sm:text-base bg-white/10 hover:bg-white/15 backdrop-blur-xl border border-white/30 hover:border-gold/70 text-white transition-all duration-300 flex items-center gap-2.5 shadow-lg hover:shadow-xl hover:-translate-y-1 cursor-pointer"
             >
-              <Sparkles size={15} className="text-gold" />
+              <Sparkles size={17} className="text-gold group-hover:rotate-12 transition-transform" />
               <span>List Your Gemstones (Free)</span>
             </Link>
 
@@ -113,10 +114,10 @@ export default function HeroSection() {
               onClick={() => openWhatsApp({
                 message: "Hello Azytion GemTrade Broker Desk,\n\nI am interested in exploring certified gemstone acquisitions and trading procedures. Please connect me with a trade advisor."
               })}
-              className="px-5 py-3.5 rounded-xl font-semibold text-xs sm:text-sm bg-emerald-600/90 hover:bg-emerald-600 text-white transition-all duration-200 flex items-center gap-2 border border-emerald-500/40 cursor-pointer shadow-md hover:-translate-y-0.5"
+              className="group px-6 py-4 rounded-xl font-semibold text-sm sm:text-base bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white transition-all duration-300 flex items-center gap-2.5 border border-emerald-400/50 cursor-pointer shadow-lg shadow-emerald-900/30 hover:shadow-emerald-500/40 hover:-translate-y-1"
               title="Select VIP Broker Line (+94 72 3344 070 / +94 75 533 1445)"
             >
-              <MessageCircle size={15} className="text-white" />
+              <MessageCircle size={17} className="group-hover:scale-110 transition-transform" />
               <span className="hidden sm:inline">WhatsApp Broker Desks</span>
               <span className="sm:hidden">WhatsApp</span>
             </button>

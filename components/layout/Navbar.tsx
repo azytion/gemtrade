@@ -14,7 +14,11 @@ import { useWhatsApp } from "@/context/WhatsAppContext";
 import { GEMSTONE_CATEGORIES } from "@/lib/gemstones-data";
 import SearchModal from "@/components/ui/SearchModal";
 
-export default function Navbar() {
+interface NavbarProps {
+  initialCategories?: any[];
+}
+
+export default function Navbar({ initialCategories }: NavbarProps) {
   const pathname = usePathname();
   const [scrollY, setScrollY] = useState(0);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -29,7 +33,9 @@ export default function Navbar() {
     ? currenciesList.slice(0, 6).map((c) => c.code)
     : ["USD", "EUR", "GBP", "LKR", "AED"];
 
-  const [categories, setCategories] = useState<any[]>(GEMSTONE_CATEGORIES);
+  const [categories, setCategories] = useState<any[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : GEMSTONE_CATEGORIES
+  );
 
   const loadNavCategories = async () => {
     try {
@@ -46,10 +52,12 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    loadNavCategories();
+    if (!initialCategories || initialCategories.length === 0) {
+      loadNavCategories();
+    }
     window.addEventListener("focus", loadNavCategories);
     return () => window.removeEventListener("focus", loadNavCategories);
-  }, []);
+  }, [initialCategories]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -82,7 +90,7 @@ export default function Navbar() {
 
   return (
     <>
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} initialCategories={categories} />
 
       {/* ── Top Utility Bar: Deep Luxury Imperial Navy (#0B192C) ── */}
       <div className="bg-[#0B192C] text-white text-xs border-b border-slate-800/80 hidden sm:block">
@@ -360,9 +368,9 @@ export default function Navbar() {
               onClick={() => openWhatsApp({
                 message: "Hello Azytion GemTrade Desk,\n\nI want to list my certified gemstones in the marketplace. Please guide me on sharing the gemological details, certificates, and photos for onboarding."
               })}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B192C] text-white hover:bg-gold hover:text-slate-950 shadow-xs transition-all duration-200 border border-slate-700 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0B192C] to-[#1E3E62] text-white hover:from-gold hover:to-[#B0892A] hover:text-slate-950 shadow-lg hover:shadow-gold/30 transition-all duration-300 border border-slate-700 hover:border-gold cursor-pointer group"
             >
-              <Sparkles size={13} className="text-gold" />
+              <Sparkles size={13} className="text-gold group-hover:text-slate-950 transition-colors" />
               <span>List a Gem (Free)</span>
             </button>
 

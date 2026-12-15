@@ -8,7 +8,13 @@ import CompareBar from "@/components/ui/CompareBar";
 import BackToTop from "@/components/ui/BackToTop";
 import { Toaster } from "react-hot-toast";
 
-export default function LayoutShell({ children }: { children: React.ReactNode }) {
+export default function LayoutShell({
+  children,
+  initialCategories,
+}: {
+  children: React.ReactNode;
+  initialCategories?: any[];
+}) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
 
@@ -19,9 +25,9 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 
   return (
     <>
-      <Navbar />
+      <Navbar initialCategories={initialCategories} />
       <main>{children}</main>
-      <Footer />
+      <Footer initialCategories={initialCategories} />
       <WhatsAppButton />
       <CompareBar />
       <BackToTop />

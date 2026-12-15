@@ -6,8 +6,14 @@ import { ArrowRight, Sparkles, Diamond, ShieldCheck } from "lucide-react";
 import { GEMSTONE_CATEGORIES } from "@/lib/gemstones-data";
 import { Category } from "@/lib/types";
 
-export default function CategoriesSection() {
-  const [categories, setCategories] = useState<Category[]>(GEMSTONE_CATEGORIES);
+interface CategoriesSectionProps {
+  initialCategories?: Category[];
+}
+
+export default function CategoriesSection({ initialCategories }: CategoriesSectionProps) {
+  const [categories, setCategories] = useState<Category[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : GEMSTONE_CATEGORIES
+  );
 
   const loadCategories = async () => {
     try {
@@ -24,10 +30,12 @@ export default function CategoriesSection() {
   };
 
   useEffect(() => {
-    loadCategories();
+    if (!initialCategories || initialCategories.length === 0) {
+      loadCategories();
+    }
     window.addEventListener("focus", loadCategories);
     return () => window.removeEventListener("focus", loadCategories);
-  }, []);
+  }, [initialCategories]);
 
   return (
     <section className="py-20 sm:py-28 bg-[#FAFAF7] border-b border-slate-200/90 relative overflow-hidden">

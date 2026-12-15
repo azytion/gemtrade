@@ -88,14 +88,14 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <>
-      <div className="group rounded-2xl bg-white border border-slate-200/90 hover:border-gold hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden relative">
+      <div className="group rounded-2xl bg-white border border-slate-200/90 hover:border-gold/80 hover:shadow-[0_20px_60px_rgba(197,158,63,0.12)] hover:-translate-y-2 transition-all duration-500 flex flex-col overflow-hidden relative">
         {/* ── Image Container with subtle sheen ── */}
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
           <Link href={`/gemstones/${product.slug}`} className="block w-full h-full">
             <img
               src={displayImage}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
               loading="lazy"
             />
           </Link>

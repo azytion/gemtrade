@@ -8,9 +8,15 @@ import {
 import { GEMSTONE_CATEGORIES, TRUST_LABS } from "@/lib/gemstones-data";
 import { useWhatsApp } from "@/context/WhatsAppContext";
 
-export default function Footer() {
+interface FooterProps {
+  initialCategories?: any[];
+}
+
+export default function Footer({ initialCategories }: FooterProps) {
   const { openWhatsApp } = useWhatsApp();
-  const [categories, setCategories] = useState<any[]>(GEMSTONE_CATEGORIES);
+  const [categories, setCategories] = useState<any[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : GEMSTONE_CATEGORIES
+  );
 
   const loadFooterCategories = async () => {
     try {
@@ -27,10 +33,12 @@ export default function Footer() {
   };
 
   useEffect(() => {
-    loadFooterCategories();
+    if (!initialCategories || initialCategories.length === 0) {
+      loadFooterCategories();
+    }
     window.addEventListener("focus", loadFooterCategories);
     return () => window.removeEventListener("focus", loadFooterCategories);
-  }, []);
+  }, [initialCategories]);
   return (
     <footer className="bg-white border-t border-slate-200 text-slate-900 mt-20">
       {/* ── Trust & Verification Highlights Ribbon ── */}
